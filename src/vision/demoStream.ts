@@ -122,9 +122,9 @@ class DemoCardStreamEngine implements DemoCardStream {
 
     const cards = cardsForMode(this.mode);
     const layout = layoutCards(this.mode, cards.length, this.canvas.width, this.canvas.height);
-    const panX = Math.sin(t * 0.35) * 6;
-    const panY = Math.cos(t * 0.28) * 5;
-    const tilt = Math.sin(t * 0.22) * 0.008;
+    const panX = Math.sin(t * 0.35) * 10;
+    const panY = Math.cos(t * 0.28) * 8;
+    const tilt = Math.sin(t * 0.22) * 0.012;
 
     ctx.save();
     ctx.translate(this.canvas.width / 2 + panX, this.canvas.height / 2 + panY);
@@ -133,7 +133,7 @@ class DemoCardStreamEngine implements DemoCardStream {
 
     cards.forEach((card, index) => {
       const slot = layout[index];
-      const bob = Math.sin(t * 0.8 + index) * 1.4;
+      const bob = Math.sin(t * 0.8 + index) * 2.2;
       this.drawCard(ctx, card, slot.x, slot.y + bob, slot.width, slot.height);
     });
     ctx.restore();

@@ -26,12 +26,23 @@ export function isPlausibleOcrName(name?: string): boolean {
   return (name ?? '').replace(/[^A-Za-z]/g, '').length >= 4;
 }
 
+export function isAmbiguousCardName(name?: string): boolean {
+  const normalized = (name ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  return normalized === 'charizard';
+}
+
 export function quoteMatchesOcr(quote: OverlayQuote, collectorNumber?: string, name?: string): boolean {
   const expected = parseCollectorNumber(collectorNumber);
   const actual = parseCollectorNumber(quote.number);
-  if (!expected.number || !actual.number || expected.number !== actual.number) return false;
-  if (isPlausibleOcrName(name) && nameSimilarity(name!, quote.displayName) < 0.5) return false;
-  return true;
+  if (expected.number && actual.number) {
+    if (expected.number !== actual.number) return false;
+    if (isPlausibleOcrName(name) && nameSimilarity(name!, quote.displayName) < 0.5) return false;
+    return true;
+  }
+  if (!expected.number && isPlausibleOcrName(name) && !isAmbiguousCardName(name)) {
+    return nameSimilarity(name!, quote.displayName) >= 0.86;
+  }
+  return false;
 }
 
 export function detectionStatus(

@@ -23,7 +23,14 @@ import {
 import { ArOverlay } from './ArOverlay';
 import type { ArDetection, ArSource } from './arTypes';
 import { mediaContentRect } from './mediaLayout';
-import { isPlausibleOcrName, ocrLookupInput, quoteKey, quoteMatchesOcr, trackToDetection } from './overlayModel';
+import {
+  isAmbiguousCardName,
+  isPlausibleOcrName,
+  ocrLookupInput,
+  quoteKey,
+  quoteMatchesOcr,
+  trackToDetection,
+} from './overlayModel';
 import {
   canvasFromImage,
   detectPhotoCards,
@@ -163,7 +170,8 @@ export function ArScanner() {
   const requestQuote = useCallback((id: string, name?: string, collectorNumber?: string) => {
     const inputName = isPlausibleOcrName(name) ? name?.trim() : undefined;
     const inputNumber = collectorNumber?.trim();
-    if (!inputNumber) return;
+    if (!inputName && !inputNumber) return;
+    if (!inputNumber && inputName && isAmbiguousCardName(inputName)) return;
 
     const key = quoteKey(inputName, inputNumber);
     const existing = quotesRef.current.get(id);

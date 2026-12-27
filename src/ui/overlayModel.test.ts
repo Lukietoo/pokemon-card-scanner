@@ -86,5 +86,13 @@ describe('trackToDetection', () => {
       quoteMatchesOcr({ ...quote, displayName: 'Raichu', number: '14/62' }, '14/62', 'Dragonite'),
       false,
     );
+    assert.equal(
+      quoteMatchesOcr({ ...quote, displayName: 'Charizard', number: '4/102' }, undefined, 'Charizard'),
+      false,
+    );
+    assert.equal(
+      quoteMatchesOcr({ ...quote, displayName: 'Pikachu', number: '58/102' }, undefined, 'Pikachu'),
+      true,
+    );
   });
 });
