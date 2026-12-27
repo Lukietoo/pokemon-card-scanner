@@ -15,7 +15,7 @@ export function ArOverlay({ detections, contentRect, viewportWidth, viewportHeig
       {detections.map((detection) => {
         const box = boxToScreen(detection.box, contentRect);
         const badge = badgeAnchor(box, viewportWidth, viewportHeight);
-        const compact = box.width < 118;
+        const compact = box.width < 170;
         const priceLabel =
           detection.status === 'scanning'
             ? 'Scanning…'

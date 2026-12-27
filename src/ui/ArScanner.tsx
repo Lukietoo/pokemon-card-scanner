@@ -343,6 +343,7 @@ export function ArScanner() {
     }
     demo.setMode(mode);
     setDemoMode(mode);
+    scanGenRef.current += 1;
     resetQuotes();
     const media = demoUsesCanvas ? demo.canvas : videoRef.current;
     if (media) startTracker(media);
@@ -589,6 +590,11 @@ function labelForMode(mode: DemoStreamMode): string {
 async function resolveOverlayQuote(name?: string, collectorNumber?: string): Promise<OverlayQuote | null> {
   const primary = await lookupOverlayQuote({ name, collectorNumber });
   if (primary) return primary;
+  const bareNumber = collectorNumber?.split('/')[0]?.trim();
+  if (name && bareNumber && bareNumber !== collectorNumber) {
+    const byNameAndNumber = await lookupOverlayQuote({ name, collectorNumber: bareNumber });
+    if (byNameAndNumber) return byNameAndNumber;
+  }
   if (collectorNumber) return lookupOverlayQuote({ collectorNumber });
   return null;
 }

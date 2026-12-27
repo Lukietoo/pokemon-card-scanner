@@ -45,7 +45,7 @@ export function badgeAnchor(
   width: number;
   placement: 'above' | 'below' | 'inside';
 } {
-  const compact = box.width < 118;
+  const compact = box.width < 170;
   const badgeWidth = compact
     ? Math.min(88, Math.max(46, Math.min(box.width + 8, 88)))
     : Math.min(220, Math.max(108, Math.min(Math.max(box.width - 12, 108), box.width * 0.92)));
@@ -57,9 +57,9 @@ export function badgeAnchor(
   let top = box.top + 8;
   let placement: 'above' | 'below' | 'inside' = 'inside';
 
-  if (compact && box.top >= badgeHeight + topReserve) {
-    top = Math.max(topReserve, box.top - badgeHeight - 4);
-    placement = 'above';
+  if (compact) {
+    top = box.top + 6;
+    placement = 'inside';
   } else if (box.height < badgeHeight + 20 && box.top >= badgeHeight + topReserve) {
     top = Math.max(topReserve, box.top - badgeHeight - 6);
     placement = 'above';

@@ -84,6 +84,12 @@ export async function identifyPhotoCard(
   if (!quote && input.collectorNumber) {
     quote = await lookupOverlayQuote({ collectorNumber: input.collectorNumber });
   }
+  if (!quote && input.name && input.collectorNumber?.includes('/')) {
+    quote = await lookupOverlayQuote({
+      name: input.name,
+      collectorNumber: input.collectorNumber.split('/')[0],
+    });
+  }
   if (quote && !quoteMatchesOcr(quote, input.collectorNumber, input.name)) {
     return { ocr, quote: null };
   }
