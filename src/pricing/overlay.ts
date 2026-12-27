@@ -1,4 +1,5 @@
 import type { CardMatch, CardPriceQuote, CardVariant, LookupResponse, PriceSource } from '../types';
+import { isNonCardLookup } from './fuzzyMatch';
 import { nameNumberKey } from './lookupKey';
 import { InflightGroup, TtlCache } from './ttlCache';
 import { marketPriceForVariant, pickDefaultVariant } from './variants';
@@ -65,6 +66,7 @@ export function clearOverlayCache(): void {
 
 export async function lookupOverlayQuote(input: OverlayLookupInput): Promise<OverlayQuote | null> {
   const number = input.collectorNumber ?? input.number;
+  if (isNonCardLookup({ name: input.name, collectorNumber: number })) return null;
   const key = nameNumberKey(input.name, number);
   const cached = overlayCache.peek(key);
   if (cached) return { ...cached, cached: true };

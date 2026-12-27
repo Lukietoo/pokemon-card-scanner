@@ -66,6 +66,17 @@ describe('fuzzy card-to-printing matching', () => {
     assert.deepEqual(parseCollectorNumber('004 / 102'), { number: '4', printedTotal: 102 });
     assert.deepEqual(parseCollectorNumber('GG69'), { number: 'GG69' });
     assert.deepEqual(parseCollectorNumber('199/165'), { number: '199', printedTotal: 165 });
+    assert.deepEqual(parseCollectorNumber('4/62'), { number: '4', printedTotal: 62 });
+    assert.deepEqual(parseCollectorNumber('004/062'), { number: '4', printedTotal: 62 });
+    assert.deepEqual(parseCollectorNumber('TG05'), { number: 'TG5' });
+    assert.deepEqual(parseCollectorNumber('TG01/TG30'), { number: 'TG1', printedTotal: 30 });
+    assert.deepEqual(parseCollectorNumber('GG69/GG70'), { number: 'GG69', printedTotal: 70 });
+    assert.deepEqual(parseCollectorNumber('RC29/RC32'), { number: 'RC29', printedTotal: 32 });
+    assert.deepEqual(parseCollectorNumber('SV49/SV94'), { number: 'SV49', printedTotal: 94 });
+    assert.deepEqual(parseCollectorNumber('SVP 085'), { number: 'SVP85' });
+    assert.deepEqual(parseCollectorNumber('SVP085'), { number: 'SVP85' });
+    assert.deepEqual(parseCollectorNumber('SWSH260'), { number: 'SWSH260' });
+    assert.deepEqual(parseCollectorNumber('HGSS01'), { number: 'HGSS1' });
   });
 
   it('scores exact name and collector number above near misses', () => {

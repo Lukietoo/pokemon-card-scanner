@@ -6,11 +6,18 @@ import type {
   LookupResponse,
   VariantPrice,
 } from '../src/types';
-import { buildSearchQuery, rankCatalogMatches, scoreCatalogCard } from '../src/pricing/fuzzyMatch';
+import {
+  buildSearchQuery,
+  isConfidentMatch,
+  isNonCardLookup,
+  rankCatalogMatches,
+  recoverLookupFromRawText,
+  scoreCatalogCard,
+} from '../src/pricing/fuzzyMatch';
+import { catalogCardFromMatch } from './pokemonTcg';
 import { lookupCacheKey, nameNumberKey } from '../src/pricing/lookupKey';
 import { formatOverlayQuote, type OverlayQuote } from '../src/pricing/overlay';
 import {
-  catalogCardFromMatch,
   getPokemonTcgCard,
   getTcgdexQuote,
   matchFromCatalog,
@@ -105,7 +112,13 @@ export class PriceService {
   }
 
   async lookup(query: LookupRequest): Promise<LookupResponse> {
-    query = recoverQueryFromRawText(query, this.matchCatalog);
+    if (isNonCardLookup(query)) {
+      return { query, matches: [], liveApiAvailable: false };
+    }
+    query = recoverLookupFromRawText(query, this.matchCatalog);
+    if (isNonCardLookup(query)) {
+      return { query, matches: [], liveApiAvailable: false };
+    }
     const cacheKey = lookupCacheKey(query);
     const cached = this.lookupCache.peek(cacheKey);
     if (cached) {
@@ -140,6 +153,7 @@ export class PriceService {
   }
 
   async overlay(name?: string, number?: string): Promise<OverlayQuote | null> {
+    if (isNonCardLookup({ name, collectorNumber: number })) return null;
     const key = nameNumberKey(name, number);
     const cached = this.overlayCache.peek(key);
     if (cached) {
@@ -235,7 +249,10 @@ export class PriceService {
     if (!matches.length) {
       matches = localMatches;
     } else {
-      matches = rerankMatches(mergeMatches(matches, localMatches), query, this.matchCatalog);
+      matches = rerankMatches(mergeMatches(matches, localMatches), query, this.matchCatalog).filter((match) =>
+        isConfidentMatch(catalogCardFromMatch(match), query),
+      );
+      if (!matches.length) matches = localMatches;
     }
 
     const priced = await this.attachPrices(matches);
@@ -398,24 +415,3 @@ function rerankMatches(matches: CardMatch[], query: LookupRequest, catalog: Cata
     });
 }
 
-function recoverQueryFromRawText(query: LookupRequest, catalog: CatalogCard[]): LookupRequest {
-  const raw = query.rawText ?? '';
-  if (!raw) return query;
-
-  const recovered: LookupRequest = { ...query };
-  if (!recovered.collectorNumber) {
-    const slash = raw.replace(/[|\\]/g, '/').match(/\b([A-Za-z]{0,4}\d{1,3}[A-Za-z]?)\s*\/\s*(\d{1,3})\b/);
-    if (slash) recovered.collectorNumber = `${slash[1]}/${slash[2]}`;
-  }
-  if (!recovered.hp) {
-    const hp = raw.match(/\bHP\s*[:\-]?\s*(\d{2,3})\b/i) ?? raw.match(/\b(\d{2,3})\s*HP\b/i);
-    if (hp) recovered.hp = hp[1];
-  }
-  if (!recovered.name) {
-    const haystack = raw.toLowerCase();
-    const names = [...new Set(catalog.map((card) => card.name))].sort((a, b) => b.length - a.length);
-    const hit = names.find((name) => haystack.includes(name.toLowerCase()));
-    if (hit) recovered.name = hit;
-  }
-  return recovered;
-}
