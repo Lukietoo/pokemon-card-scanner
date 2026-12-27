@@ -12,6 +12,7 @@
     "build": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json && vite build",
     "start": "NODE_ENV=production tsx server/index.ts",
     "preview": "vite preview",
+    "test": "node --import tsx --test server/__tests__/*.test.ts",
     "test:ocr": "tsx scripts/test-ocr.ts"
   },
   "dependencies": {
