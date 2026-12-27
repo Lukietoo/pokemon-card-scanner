@@ -63,5 +63,6 @@ describe('trackToDetection', () => {
     };
     assert.equal(quoteMatchesOcr(quote, '15/102'), false);
     assert.equal(quoteMatchesOcr({ ...quote, displayName: 'Charizard', number: '4/102' }, '4/102'), true);
+    assert.equal(quoteMatchesOcr({ ...quote, displayName: 'Umbreon VMAX', number: '215/203' }, '215/208'), true);
   });
 });

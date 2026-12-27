@@ -57,7 +57,10 @@ export function badgeAnchor(
   let top = box.top + 8;
   let placement: 'above' | 'below' | 'inside' = 'inside';
 
-  if (box.height < badgeHeight + 20 && box.top >= badgeHeight + topReserve) {
+  if (compact && box.top >= badgeHeight + topReserve) {
+    top = Math.max(topReserve, box.top - badgeHeight - 4);
+    placement = 'above';
+  } else if (box.height < badgeHeight + 20 && box.top >= badgeHeight + topReserve) {
     top = Math.max(topReserve, box.top - badgeHeight - 6);
     placement = 'above';
   }

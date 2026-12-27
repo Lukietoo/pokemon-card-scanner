@@ -122,9 +122,9 @@ class DemoCardStreamEngine implements DemoCardStream {
 
     const cards = cardsForMode(this.mode);
     const layout = layoutCards(this.mode, cards.length, this.canvas.width, this.canvas.height);
-    const panX = Math.sin(t * 0.35) * 10;
-    const panY = Math.cos(t * 0.28) * 8;
-    const tilt = Math.sin(t * 0.22) * 0.012;
+    const panX = Math.sin(t * 0.35) * 6;
+    const panY = Math.cos(t * 0.28) * 5;
+    const tilt = Math.sin(t * 0.22) * 0.008;
 
     ctx.save();
     ctx.translate(this.canvas.width / 2 + panX, this.canvas.height / 2 + panY);
@@ -133,7 +133,7 @@ class DemoCardStreamEngine implements DemoCardStream {
 
     cards.forEach((card, index) => {
       const slot = layout[index];
-      const bob = Math.sin(t * 0.8 + index) * 2.2;
+      const bob = Math.sin(t * 0.8 + index) * 1.4;
       this.drawCard(ctx, card, slot.x, slot.y + bob, slot.width, slot.height);
     });
     ctx.restore();
@@ -172,12 +172,12 @@ class DemoCardStreamEngine implements DemoCardStream {
     ctx.fillRect(x + 6, y + 6, width - 12, height * 0.13);
     ctx.fillRect(x + 6, y + height * 0.86, width - 12, height * 0.12);
     ctx.fillStyle = '#111';
-    ctx.font = `700 ${Math.max(12, Math.round(width * 0.12))}px sans-serif`;
+    ctx.font = `700 ${Math.max(14, Math.round(width * 0.13))}px sans-serif`;
     ctx.fillText(card.name, x + inset, y + height * 0.105);
-    ctx.font = `700 ${Math.max(11, Math.round(width * 0.09))}px sans-serif`;
+    ctx.font = `700 ${Math.max(12, Math.round(width * 0.1))}px sans-serif`;
     ctx.fillText(`HP${card.hp}`, x + width - inset - width * 0.28, y + height * 0.105);
-    ctx.font = `700 ${Math.max(13, Math.round(width * 0.13))}px sans-serif`;
-    ctx.fillText(card.collectorNumber, x + inset, y + height * 0.945);
+    ctx.font = `700 ${Math.max(16, Math.round(width * 0.16))}px sans-serif`;
+    ctx.fillText(card.collectorNumber, x + inset, y + height * 0.95);
     ctx.restore();
   }
 }

@@ -23,7 +23,7 @@ import {
 import { ArOverlay } from './ArOverlay';
 import type { ArDetection, ArSource } from './arTypes';
 import { mediaContentRect } from './mediaLayout';
-import { ocrLookupInput, quoteKey, quoteMatchesOcr, trackToDetection } from './overlayModel';
+import { isPlausibleOcrName, ocrLookupInput, quoteKey, quoteMatchesOcr, trackToDetection } from './overlayModel';
 import {
   canvasFromImage,
   detectPhotoCards,
@@ -161,16 +161,16 @@ export function ArScanner() {
   }, [resetQuotes, revokeObjectUrl, stopDemo, stopLiveCamera, stopTracker]);
 
   const requestQuote = useCallback((id: string, name?: string, collectorNumber?: string) => {
-    const inputName = name?.trim();
+    const inputName = isPlausibleOcrName(name) ? name?.trim() : undefined;
     const inputNumber = collectorNumber?.trim();
-    if (!inputNumber) return;
+    if (!inputName && !inputNumber) return;
 
     const key = quoteKey(inputName, inputNumber);
     const existing = quotesRef.current.get(id);
-    if (pricedKeysRef.current.get(id) === key && existing && quoteMatchesOcr(existing, inputNumber)) return;
+    if (pricedKeysRef.current.get(id) === key && existing && quoteMatchesOcr(existing, inputNumber, inputName)) return;
 
     const peeked = inputName ? peekOverlayQuote(inputName, inputNumber) : undefined;
-    if (peeked && quoteMatchesOcr(peeked, inputNumber)) {
+    if (peeked && quoteMatchesOcr(peeked, inputNumber, inputName)) {
       quotesRef.current.set(id, peeked);
       pricedKeysRef.current.set(id, key);
       lookingUpRef.current.delete(id);
@@ -182,9 +182,9 @@ export function ArScanner() {
     lookingUpRef.current.add(id);
     pricedKeysRef.current.set(id, key);
     const generation = scanGenRef.current;
-    void lookupOverlayQuote({ name: inputName, collectorNumber: inputNumber }).then((quote) => {
+    void resolveOverlayQuote(inputName, inputNumber).then((quote) => {
       if (scanGenRef.current !== generation) return;
-      const accepted = quote && quoteMatchesOcr(quote, inputNumber) ? quote : null;
+      const accepted = quote && quoteMatchesOcr(quote, inputNumber, inputName) ? quote : null;
       quotesRef.current.set(id, accepted);
       lookingUpRef.current.delete(id);
       setQuoteVersion((value) => value + 1);
@@ -575,6 +575,13 @@ function labelForMode(mode: DemoStreamMode): string {
   if (mode === 'single') return 'Single';
   if (mode === 'spread') return 'Spread';
   return 'Binder';
+}
+
+async function resolveOverlayQuote(name?: string, collectorNumber?: string): Promise<OverlayQuote | null> {
+  const primary = await lookupOverlayQuote({ name, collectorNumber });
+  if (primary) return primary;
+  if (collectorNumber) return lookupOverlayQuote({ collectorNumber });
+  return null;
 }
 
 function waitForVideo(video: HTMLVideoElement): Promise<void> {

@@ -243,7 +243,7 @@ function shouldReplaceOcr(previous: OcrExtraction | undefined, next: OcrExtracti
   if (previousNumber && nextNumber && previousNumber !== nextNumber) {
     const previousScore = previous.numberConfidence ?? previous.confidence ?? 0;
     const nextScore = next.numberConfidence ?? next.confidence ?? 0;
-    return nextScore >= previousScore + 10;
+    return nextScore >= previousScore;
   }
   if (!previousNumber && nextNumber) return true;
   if (previousNumber && !nextNumber) return false;

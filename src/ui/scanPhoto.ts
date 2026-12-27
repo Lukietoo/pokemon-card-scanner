@@ -8,7 +8,7 @@ import {
   warmupOcr,
 } from '../vision';
 import type { NormBox } from './arTypes';
-import { ocrLookupInput, photoBoxToDetection } from './overlayModel';
+import { ocrLookupInput, photoBoxToDetection, quoteMatchesOcr } from './overlayModel';
 import type { ArDetection } from './arTypes';
 
 export interface PhotoScanCard {
@@ -70,8 +70,16 @@ export async function identifyPhotoCard(
   const ocr = await recognizeCard(preprocessCardImage(crop));
   const input = ocrLookupInput(ocr);
   if (!input) return { ocr, quote: null };
-  if (!input.collectorNumber) return { ocr, quote: null };
-  const quote = await lookupOverlayQuote(input);
+  let quote = await lookupOverlayQuote({
+    name: input.name,
+    collectorNumber: input.collectorNumber,
+  });
+  if (!quote && input.collectorNumber) {
+    quote = await lookupOverlayQuote({ collectorNumber: input.collectorNumber });
+  }
+  if (quote && !quoteMatchesOcr(quote, input.collectorNumber, input.name)) {
+    return { ocr, quote: null };
+  }
   return { ocr, quote };
 }
 

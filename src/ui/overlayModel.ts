@@ -1,5 +1,5 @@
 import { peekOverlayQuote, type OverlayQuote } from '../pricing';
-import { parseCollectorNumber } from '../pricing/fuzzyMatch';
+import { nameSimilarity, parseCollectorNumber } from '../pricing/fuzzyMatch';
 import type { OcrExtraction } from '../types';
 import type { TrackedCard } from '../vision';
 import type { ArDetection, DetectionStatus, NormBox } from './arTypes';
@@ -22,14 +22,18 @@ export function peekQuoteForOcr(ocr?: OcrExtraction): OverlayQuote | undefined {
   return peekOverlayQuote(input.name, input.collectorNumber);
 }
 
-export function quoteMatchesOcr(quote: OverlayQuote, collectorNumber?: string): boolean {
-  if (!collectorNumber) return false;
+export function isPlausibleOcrName(name?: string): boolean {
+  return (name ?? '').replace(/[^A-Za-z]/g, '').length >= 4;
+}
+
+export function quoteMatchesOcr(quote: OverlayQuote, collectorNumber?: string, name?: string): boolean {
   const expected = parseCollectorNumber(collectorNumber);
   const actual = parseCollectorNumber(quote.number);
-  if (!expected.number || !actual.number) return false;
-  if (expected.number !== actual.number) return false;
-  if (expected.printedTotal && actual.printedTotal && expected.printedTotal !== actual.printedTotal) return false;
-  return true;
+  if (expected.number && actual.number) return expected.number === actual.number;
+  if (!expected.number && isPlausibleOcrName(name)) {
+    return nameSimilarity(name!, quote.displayName) >= 0.78;
+  }
+  return false;
 }
 
 export function detectionStatus(
