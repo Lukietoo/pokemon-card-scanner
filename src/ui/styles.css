@@ -1,0 +1,331 @@
+:root {
+  color-scheme: dark;
+  --bg: #05070b;
+  --glass: rgba(10, 13, 20, 0.62);
+  --line: rgba(255, 255, 255, 0.14);
+  --gold: #e8b84a;
+  --gold-soft: #f3d48a;
+  --text: #f6f1e8;
+  --muted: #b7c0d1;
+  --live: #3dcf8e;
+  --danger: #ff7b7b;
+  font-family: 'IBM Plex Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  border-radius: 999px;
+  min-height: 42px;
+  padding: 0.55rem 0.95rem;
+  cursor: pointer;
+}
+
+button.active {
+  background: linear-gradient(180deg, #f0c45d, #c9922a);
+  color: #1a1408;
+  border-color: transparent;
+  font-weight: 600;
+}
+
+.ar-shell,
+.ar-stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #05070b;
+}
+
+.ar-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  background: #05070b;
+}
+
+.ar-media.cover {
+  object-fit: cover;
+}
+
+.ar-media.contain {
+  object-fit: contain;
+}
+
+.ar-media.visible {
+  display: block;
+}
+
+.ar-idle {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: 2rem 1.25rem 7rem;
+  background:
+    radial-gradient(circle at 20% 10%, rgba(226, 61, 61, 0.18), transparent 32%),
+    radial-gradient(circle at 80% 0%, rgba(232, 184, 74, 0.14), transparent 28%),
+    #05070b;
+}
+
+.ar-kicker {
+  margin: 0 0 0.45rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-size: 0.74rem;
+}
+
+.ar-idle h1 {
+  margin: 0;
+  font-family: Outfit, sans-serif;
+  font-size: clamp(1.6rem, 5vw, 2.6rem);
+}
+
+.ar-idle p {
+  margin: 0.7rem 0 0;
+  color: var(--muted);
+}
+
+.ar-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ar-box {
+  position: absolute;
+  border: 1.5px solid rgba(232, 184, 74, 0.85);
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 1px rgba(232, 184, 74, 0.18),
+    0 0 22px rgba(232, 184, 74, 0.22);
+}
+
+.ar-box.scanning {
+  animation: ar-pulse 1.2s ease-in-out infinite;
+}
+
+.ar-box.unmatched {
+  border-color: rgba(255, 123, 123, 0.8);
+}
+
+.ar-corner {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--gold-soft);
+}
+
+.ar-corner.tl {
+  top: -2px;
+  left: -2px;
+  border-right: 0;
+  border-bottom: 0;
+  border-top-left-radius: 8px;
+}
+
+.ar-corner.tr {
+  top: -2px;
+  right: -2px;
+  border-left: 0;
+  border-bottom: 0;
+  border-top-right-radius: 8px;
+}
+
+.ar-corner.bl {
+  bottom: -2px;
+  left: -2px;
+  border-right: 0;
+  border-top: 0;
+  border-bottom-left-radius: 8px;
+}
+
+.ar-corner.br {
+  right: -2px;
+  bottom: -2px;
+  border-left: 0;
+  border-top: 0;
+  border-bottom-right-radius: 8px;
+}
+
+.ar-badge {
+  position: absolute;
+  min-width: 118px;
+  max-width: 220px;
+  padding: 0.45rem 0.7rem 0.5rem;
+  border-radius: 14px;
+  background: rgba(8, 10, 16, 0.78);
+  border: 1px solid rgba(232, 184, 74, 0.45);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(14px);
+}
+
+.ar-badge strong {
+  display: block;
+  font-family: Outfit, sans-serif;
+  font-size: 1.05rem;
+  color: var(--gold-soft);
+}
+
+.ar-badge span {
+  display: block;
+  margin-top: 0.12rem;
+  color: var(--text);
+  font-size: 0.74rem;
+  line-height: 1.25;
+}
+
+.ar-badge.scanning strong {
+  color: var(--muted);
+}
+
+.ar-total {
+  position: absolute;
+  top: calc(0.85rem + env(safe-area-inset-top));
+  right: 0.85rem;
+  display: grid;
+  gap: 0.08rem;
+  min-width: 132px;
+  padding: 0.55rem 0.8rem;
+  border-radius: 16px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(16px);
+  text-align: right;
+}
+
+.ar-total span,
+.ar-total em,
+.ar-status {
+  color: var(--muted);
+  font-style: normal;
+  font-size: 0.72rem;
+}
+
+.ar-total strong {
+  font-family: Outfit, sans-serif;
+  font-size: 1.15rem;
+}
+
+.ar-hud {
+  position: absolute;
+  left: 50%;
+  bottom: calc(0.9rem + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.38rem;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(18px);
+  max-width: calc(100vw - 1.2rem);
+}
+
+.ar-hud button {
+  white-space: nowrap;
+  font-size: 0.86rem;
+}
+
+.ar-video-controls {
+  position: absolute;
+  left: 50%;
+  bottom: calc(4.6rem + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: min(520px, calc(100vw - 1.4rem));
+  padding: 0.4rem 0.55rem;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(16px);
+}
+
+.ar-video-controls input[type='range'] {
+  flex: 1;
+  accent-color: var(--gold);
+}
+
+.ar-status {
+  position: absolute;
+  left: 0.9rem;
+  top: calc(0.95rem + env(safe-area-inset-top));
+  margin: 0;
+  max-width: min(52vw, 280px);
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(14px);
+}
+
+@keyframes ar-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px rgba(232, 184, 74, 0.18),
+      0 0 16px rgba(232, 184, 74, 0.16);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(232, 184, 74, 0.4),
+      0 0 28px rgba(232, 184, 74, 0.38);
+  }
+}
+
+@media (max-width: 720px) {
+  .ar-hud {
+    width: calc(100vw - 1rem);
+    justify-content: space-between;
+  }
+
+  .ar-hud button {
+    flex: 1 1 0;
+    padding: 0.55rem 0.4rem;
+    font-size: 0.74rem;
+  }
+
+  .ar-status {
+    max-width: calc(100vw - 10.5rem);
+  }
+
+  .ar-badge {
+    min-width: 108px;
+    max-width: 168px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-box.scanning {
+    animation: none;
+  }
+}
