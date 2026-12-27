@@ -76,7 +76,7 @@ export async function identifyPhotoCard(
   const crop = cropNormalizedBox(source, box);
   const ocr = await recognizeCard(preprocessCardImage(crop));
   const input = ocrLookupInput(ocr);
-  if (!input) return { ocr, quote: null };
+  if (!input?.collectorNumber) return { ocr, quote: null };
   let quote = await lookupOverlayQuote({
     name: input.name,
     collectorNumber: input.collectorNumber,

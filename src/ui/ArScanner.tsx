@@ -163,7 +163,7 @@ export function ArScanner() {
   const requestQuote = useCallback((id: string, name?: string, collectorNumber?: string) => {
     const inputName = isPlausibleOcrName(name) ? name?.trim() : undefined;
     const inputNumber = collectorNumber?.trim();
-    if (!inputName && !inputNumber) return;
+    if (!inputNumber) return;
 
     const key = quoteKey(inputName, inputNumber);
     const existing = quotesRef.current.get(id);

@@ -29,13 +29,9 @@ export function isPlausibleOcrName(name?: string): boolean {
 export function quoteMatchesOcr(quote: OverlayQuote, collectorNumber?: string, name?: string): boolean {
   const expected = parseCollectorNumber(collectorNumber);
   const actual = parseCollectorNumber(quote.number);
-  if (expected.number && actual.number && expected.number !== actual.number) return false;
+  if (!expected.number || !actual.number || expected.number !== actual.number) return false;
   if (isPlausibleOcrName(name) && nameSimilarity(name!, quote.displayName) < 0.5) return false;
-  if (expected.number && actual.number) return true;
-  if (!expected.number && isPlausibleOcrName(name)) {
-    return nameSimilarity(name!, quote.displayName) >= 0.78;
-  }
-  return false;
+  return true;
 }
 
 export function detectionStatus(
