@@ -3,11 +3,24 @@ export { entryLineValue, entryUnitValue, valueCollection } from './valuation';
 export {
   buildSearchQuery,
   collectorNumberLabel,
+  collectorNumbersMatch,
+  isConfidentMatch,
+  isNonCardLookup,
   nameSimilarity,
   parseCollectorNumber,
   rankCatalogMatches,
+  recoverLookupFromRawText,
   scoreCatalogCard,
 } from './fuzzyMatch';
+export {
+  ERA_LABELS,
+  SET_ERA_METADATA,
+  eraForCardId,
+  eraForSetId,
+  setMetaForCardId,
+  type SetEraInfo,
+  type TcgEra,
+} from './eras';
 export { availableVariants, marketPriceForVariant, pickDefaultVariant } from './variants';
 export {
   clearPricingClientCache,

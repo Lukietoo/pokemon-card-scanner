@@ -159,14 +159,38 @@ interface TcgdexCard {
 }
 
 export function tcgdexIdFromPokemonTcg(cardId: string): string {
-  if (cardId.startsWith('sv3pt5-')) return cardId.replace('sv3pt5-', 'sv03.5-');
-  if (cardId.startsWith('sv4pt5-')) return cardId.replace('sv4pt5-', 'sv04.5-');
-  if (cardId.startsWith('sv6pt5-')) return cardId.replace('sv6pt5-', 'sv06.5-');
-  if (cardId.startsWith('sv8pt5-')) return cardId.replace('sv8pt5-', 'sv08.5-');
-  if (cardId.startsWith('swsh45-')) return cardId.replace('swsh45-', 'swsh4.5-');
-  if (cardId.startsWith('swsh12pt5gg-')) return cardId.replace('swsh12pt5gg-', 'swsh12.5gg-');
-  if (cardId.startsWith('swsh12pt5-')) return cardId.replace('swsh12pt5-', 'swsh12.5-');
-  return cardId;
+  const mapped = cardId
+    .replace(/^sv3pt5-/, 'sv03.5-')
+    .replace(/^sv4pt5-/, 'sv04.5-')
+    .replace(/^sv6pt5-/, 'sv06.5-')
+    .replace(/^sv8pt5-/, 'sv08.5-')
+    .replace(/^sv9-/, 'sv09-')
+    .replace(/^sv8-/, 'sv08-')
+    .replace(/^sv7-/, 'sv07-')
+    .replace(/^sv6-/, 'sv06-')
+    .replace(/^sv5-/, 'sv05-')
+    .replace(/^sv4-/, 'sv04-')
+    .replace(/^sv3-/, 'sv03-')
+    .replace(/^sv2-/, 'sv02-')
+    .replace(/^sv1-/, 'sv01-')
+    .replace(/^swsh45-/, 'swsh4.5-')
+    .replace(/^swsh12pt5gg-/, 'swsh12.5gg-')
+    .replace(/^swsh12pt5-/, 'swsh12.5-')
+    .replace(/^zsv10pt5-/, 'sv10.5b-')
+    .replace(/^rsv10pt5-/, 'sv10.5w-')
+    .replace(/^me2pt5-/, 'me02.5-')
+    .replace(/^me1-/, 'me01-')
+    .replace(/^me2-/, 'me02-')
+    .replace(/^me3-/, 'me03-')
+    .replace(/^me4-/, 'me04-')
+    .replace(/^me5-/, 'me05-')
+    .replace(/^me6-/, 'me06-');
+
+  const svp = mapped.match(/^svp-(\d+)$/);
+  if (svp) return `svp-${svp[1].padStart(3, '0')}`;
+  const mega = mapped.match(/^(me0\d(?:\.\d)?)-(\d+)$/);
+  if (mega) return `${mega[1]}-${mega[2].padStart(3, '0')}`;
+  return mapped;
 }
 
 export async function getTcgdexQuote(cardId: string): Promise<CardPriceQuote> {
