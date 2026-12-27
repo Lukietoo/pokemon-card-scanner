@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { detectionStatus, ocrLookupInput, trackToDetection } from './overlayModel';
+import { detectionStatus, ocrLookupInput, quoteMatchesOcr, trackToDetection } from './overlayModel';
 
 describe('ocrLookupInput', () => {
   it('requires a name or collector number before pricing', () => {
@@ -47,5 +47,21 @@ describe('trackToDetection', () => {
   it('keeps unidentified tracks in scanning state', () => {
     assert.equal(detectionStatus('detecting', undefined, false), 'scanning');
     assert.equal(detectionStatus('unknown', null, false), 'unmatched');
+  });
+
+  it('rejects overlay quotes whose collector number does not match OCR', () => {
+    const quote = {
+      displayName: 'Raticate',
+      setName: 'Base',
+      number: '40/102',
+      marketPrice: 1.2,
+      lowPrice: 0.5,
+      highPrice: 3,
+      variant: 'normal' as const,
+      source: 'fallback' as const,
+      fetchedAt: '2026-12-27T00:00:00.000Z',
+    };
+    assert.equal(quoteMatchesOcr(quote, '15/102'), false);
+    assert.equal(quoteMatchesOcr({ ...quote, displayName: 'Charizard', number: '4/102' }, '4/102'), true);
   });
 });

@@ -15,6 +15,7 @@ export function ArOverlay({ detections, contentRect, viewportWidth, viewportHeig
       {detections.map((detection) => {
         const box = boxToScreen(detection.box, contentRect);
         const badge = badgeAnchor(box, viewportWidth, viewportHeight);
+        const compact = box.width < 118;
         const priceLabel =
           detection.status === 'scanning'
             ? 'Scanning…'
@@ -33,16 +34,18 @@ export function ArOverlay({ detections, contentRect, viewportWidth, viewportHeig
               <span className="ar-corner br" />
             </div>
             <div
-              className={`ar-badge ${detection.status} ${badge.placement}`}
+              className={`ar-badge ${detection.status} ${badge.placement}${compact ? ' compact' : ''}`}
               data-testid="price-badge"
               style={{ left: badge.left, top: badge.top, width: badge.width }}
             >
               <strong>{priceLabel}</strong>
-              <span>
-                {detection.name ?? 'Identifying card'}
-                {detection.setName ? ` · ${detection.setName}` : ''}
-                {detection.collectorNumber ? ` · ${detection.collectorNumber}` : ''}
-              </span>
+              {compact ? null : (
+                <span>
+                  {detection.name ?? 'Identifying card'}
+                  {detection.setName ? ` · ${detection.setName}` : ''}
+                  {detection.collectorNumber ? ` · ${detection.collectorNumber}` : ''}
+                </span>
+              )}
             </div>
           </div>
         );

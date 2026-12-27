@@ -23,7 +23,7 @@ import {
 import { ArOverlay } from './ArOverlay';
 import type { ArDetection, ArSource } from './arTypes';
 import { mediaContentRect } from './mediaLayout';
-import { ocrLookupInput, quoteKey, trackToDetection } from './overlayModel';
+import { ocrLookupInput, quoteKey, quoteMatchesOcr, trackToDetection } from './overlayModel';
 import {
   canvasFromImage,
   detectPhotoCards,
@@ -42,6 +42,7 @@ export function ArScanner() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<CameraSession | null>(null);
   const trackerRef = useRef<VideoCardTracker | null>(null);
+  const trackerUnsubRef = useRef<(() => void) | null>(null);
   const demoRef = useRef<DemoCardStream | null>(null);
   const objectUrlRef = useRef<string | null>(null);
   const quotesRef = useRef(new Map<string, OverlayQuote | null>());
@@ -106,6 +107,8 @@ export function ArScanner() {
   }, []);
 
   const stopTracker = useCallback(() => {
+    trackerUnsubRef.current?.();
+    trackerUnsubRef.current = null;
     trackerRef.current?.stop();
     trackerRef.current = null;
     setTracks([]);
@@ -160,13 +163,14 @@ export function ArScanner() {
   const requestQuote = useCallback((id: string, name?: string, collectorNumber?: string) => {
     const inputName = name?.trim();
     const inputNumber = collectorNumber?.trim();
-    if (!inputName && !inputNumber) return;
+    if (!inputNumber) return;
 
     const key = quoteKey(inputName, inputNumber);
-    if (pricedKeysRef.current.get(id) === key && quotesRef.current.has(id)) return;
+    const existing = quotesRef.current.get(id);
+    if (pricedKeysRef.current.get(id) === key && existing && quoteMatchesOcr(existing, inputNumber)) return;
 
     const peeked = inputName ? peekOverlayQuote(inputName, inputNumber) : undefined;
-    if (peeked) {
+    if (peeked && quoteMatchesOcr(peeked, inputNumber)) {
       quotesRef.current.set(id, peeked);
       pricedKeysRef.current.set(id, key);
       lookingUpRef.current.delete(id);
@@ -180,7 +184,8 @@ export function ArScanner() {
     const generation = scanGenRef.current;
     void lookupOverlayQuote({ name: inputName, collectorNumber: inputNumber }).then((quote) => {
       if (scanGenRef.current !== generation) return;
-      quotesRef.current.set(id, quote);
+      const accepted = quote && quoteMatchesOcr(quote, inputNumber) ? quote : null;
+      quotesRef.current.set(id, accepted);
       lookingUpRef.current.delete(id);
       setQuoteVersion((value) => value + 1);
     });
@@ -188,6 +193,7 @@ export function ArScanner() {
 
   const handleTracks = useCallback(
     (next: TrackedCard[]) => {
+      if (!trackerRef.current) return;
       setTracks(next);
       const liveIds = new Set(next.map((track) => track.trackId));
       for (const id of [...quotesRef.current.keys()]) {
@@ -229,9 +235,12 @@ export function ArScanner() {
         enableOcr: true,
       });
       tracker.attach(media);
-      tracker.subscribe(handleTracks);
-      tracker.start();
       trackerRef.current = tracker;
+      trackerUnsubRef.current = tracker.subscribe((next) => {
+        if (trackerRef.current !== tracker) return;
+        handleTracks(next);
+      });
+      tracker.start();
     },
     [handleTracks, stopTracker],
   );

@@ -53,6 +53,28 @@ describe('CardTracker', () => {
     assert.ok(smoothed.y > previous.y && smoothed.y < moved.y);
   });
 
+  it('keeps a stable collector number when a later OCR read is weaker', () => {
+    const tracker = createCardTracker();
+    tracker.update([{ bbox: { x: 0.2, y: 0.2, width: 0.18, height: 0.26 } }]);
+    const trackId = tracker.snapshot()[0].trackId;
+    tracker.applyOcr(trackId, {
+      rawText: 'Charizard 4/102',
+      name: 'Charizard',
+      collectorNumber: '4/102',
+      confidence: 88,
+      numberConfidence: 90,
+    });
+    tracker.applyOcr(trackId, {
+      rawText: 'Raticate 40/102',
+      name: 'Raticate',
+      collectorNumber: '40/102',
+      confidence: 60,
+      numberConfidence: 58,
+    });
+    assert.equal(tracker.snapshot()[0].ocrResult?.collectorNumber, '4/102');
+    assert.equal(tracker.snapshot()[0].ocrResult?.name, 'Charizard');
+  });
+
   it('clamps boxes to normalized 0..1 bounds', () => {
     const clamped = clampNormalizedBBox({ x: -0.2, y: 0.9, width: 0.4, height: 0.4 });
     assert.equal(clamped.x, 0);

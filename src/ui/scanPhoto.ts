@@ -70,6 +70,7 @@ export async function identifyPhotoCard(
   const ocr = await recognizeCard(preprocessCardImage(crop));
   const input = ocrLookupInput(ocr);
   if (!input) return { ocr, quote: null };
+  if (!input.collectorNumber) return { ocr, quote: null };
   const quote = await lookupOverlayQuote(input);
   return { ocr, quote };
 }

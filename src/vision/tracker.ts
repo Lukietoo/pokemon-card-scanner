@@ -132,6 +132,9 @@ export class CardTracker {
     if (!track) return;
     track.lastOcrAt = at;
     if (ocr?.collectorNumber || (ocr?.name && ocr.name.replace(/[^A-Za-z]/g, '').length >= 4 && ocr.confidence >= 55)) {
+      if (track.status === 'identified' && !shouldReplaceOcr(track.ocrResult, ocr)) {
+        return;
+      }
       track.ocrResult = ocr;
       track.status = 'identified';
       return;
@@ -145,7 +148,10 @@ export class CardTracker {
   tracksNeedingOcr(now: number, intervalMs: number): InternalTrack[] {
     return this.tracks
       .filter((track) => track.missed === 0)
-      .filter((track) => now - track.lastOcrAt >= intervalMs || track.status === 'detecting')
+      .filter((track) => {
+        const wait = track.status === 'identified' ? Math.max(intervalMs * 3, 2800) : intervalMs;
+        return now - track.lastOcrAt >= wait || track.status === 'detecting';
+      })
       .sort((a, b) => a.lastOcrAt - b.lastOcrAt);
   }
 
@@ -225,4 +231,25 @@ function clamp01(value: number): number {
   if (value < 0) return 0;
   if (value > 1) return 1;
   return value;
+}
+
+function shouldReplaceOcr(previous: OcrExtraction | undefined, next: OcrExtraction): boolean {
+  if (!previous) return true;
+  const previousNumber = normalizeCollector(previous.collectorNumber);
+  const nextNumber = normalizeCollector(next.collectorNumber);
+  if (previousNumber && nextNumber && previousNumber === nextNumber) {
+    return (next.confidence ?? 0) >= (previous.confidence ?? 0) - 4;
+  }
+  if (previousNumber && nextNumber && previousNumber !== nextNumber) {
+    const previousScore = previous.numberConfidence ?? previous.confidence ?? 0;
+    const nextScore = next.numberConfidence ?? next.confidence ?? 0;
+    return nextScore >= previousScore + 10;
+  }
+  if (!previousNumber && nextNumber) return true;
+  if (previousNumber && !nextNumber) return false;
+  return (next.confidence ?? 0) >= (previous.confidence ?? 0) + 8;
+}
+
+function normalizeCollector(value?: string): string {
+  return (value ?? '').replace(/\s+/g, '').toLowerCase();
 }

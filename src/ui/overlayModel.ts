@@ -1,4 +1,5 @@
 import { peekOverlayQuote, type OverlayQuote } from '../pricing';
+import { parseCollectorNumber } from '../pricing/fuzzyMatch';
 import type { OcrExtraction } from '../types';
 import type { TrackedCard } from '../vision';
 import type { ArDetection, DetectionStatus, NormBox } from './arTypes';
@@ -17,8 +18,18 @@ export function quoteKey(name?: string, collectorNumber?: string): string {
 
 export function peekQuoteForOcr(ocr?: OcrExtraction): OverlayQuote | undefined {
   const input = ocrLookupInput(ocr);
-  if (!input?.name) return undefined;
+  if (!input?.name || !input.collectorNumber) return undefined;
   return peekOverlayQuote(input.name, input.collectorNumber);
+}
+
+export function quoteMatchesOcr(quote: OverlayQuote, collectorNumber?: string): boolean {
+  if (!collectorNumber) return false;
+  const expected = parseCollectorNumber(collectorNumber);
+  const actual = parseCollectorNumber(quote.number);
+  if (!expected.number || !actual.number) return false;
+  if (expected.number !== actual.number) return false;
+  if (expected.printedTotal && actual.printedTotal && expected.printedTotal !== actual.printedTotal) return false;
+  return true;
 }
 
 export function detectionStatus(
