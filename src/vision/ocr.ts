@@ -4,6 +4,7 @@ import { parseOcrText } from './parseOcr';
 import type { PreprocessedCard } from './preprocess';
 
 let workerPromise: Promise<Worker> | null = null;
+let workerChain: Promise<unknown> = Promise.resolve();
 
 async function getWorker(): Promise<Worker> {
   if (!workerPromise) {
@@ -15,7 +16,28 @@ async function getWorker(): Promise<Worker> {
   return workerPromise;
 }
 
+function enqueueWorker<T>(task: () => Promise<T>): Promise<T> {
+  const run = workerChain.then(task, task);
+  workerChain = run.then(
+    () => undefined,
+    () => undefined,
+  );
+  return run;
+}
+
+export async function warmupOcr(): Promise<void> {
+  await getWorker();
+}
+
 export async function recognizeCard(preprocessed: PreprocessedCard): Promise<OcrExtraction> {
+  return enqueueWorker(() => recognizeCardUnlocked(preprocessed, false));
+}
+
+export async function recognizeCardLive(preprocessed: PreprocessedCard): Promise<OcrExtraction> {
+  return enqueueWorker(() => recognizeCardUnlocked(preprocessed, true));
+}
+
+async function recognizeCardUnlocked(preprocessed: PreprocessedCard, live: boolean): Promise<OcrExtraction> {
   const worker = await getWorker();
 
   await worker.setParameters({
@@ -32,23 +54,36 @@ export async function recognizeCard(preprocessed: PreprocessedCard): Promise<Ocr
 
   await worker.setParameters({
     tessedit_pageseg_mode: PSM.SINGLE_LINE,
-    tessedit_char_whitelist: '0123456789/',
+    tessedit_char_whitelist: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz/- ',
   });
-  const number = await worker.recognize(preprocessed.numberCanvas);
+  let number = await worker.recognize(preprocessed.numberCanvas);
+  if (!/\d/.test(number.data.text)) {
+    await worker.setParameters({
+      tessedit_pageseg_mode: PSM.SINGLE_WORD,
+      tessedit_char_whitelist: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz/- ',
+    });
+    number = await worker.recognize(preprocessed.numberCanvas);
+  }
 
-  await worker.setParameters({
-    tessedit_pageseg_mode: PSM.SPARSE_TEXT,
-    tessedit_char_whitelist: '',
-  });
-  const full = await worker.recognize(preprocessed.cardCanvas);
+  let fullText = '';
+  let fullConfidence = number.data.confidence;
+  if (!live) {
+    await worker.setParameters({
+      tessedit_pageseg_mode: PSM.SPARSE_TEXT,
+      tessedit_char_whitelist: '',
+    });
+    const full = await worker.recognize(preprocessed.cardCanvas);
+    fullText = full.data.text;
+    fullConfidence = full.data.confidence;
+  }
 
-  const confidence = average([title.data.confidence, hp.data.confidence, number.data.confidence, full.data.confidence]);
+  const confidence = average([title.data.confidence, hp.data.confidence, number.data.confidence, fullConfidence]);
 
   return parseOcrText({
     titleText: title.data.text,
     hpText: hp.data.text,
     numberText: number.data.text,
-    fullText: full.data.text,
+    fullText,
     confidence,
     nameConfidence: title.data.confidence,
     numberConfidence: number.data.confidence,
