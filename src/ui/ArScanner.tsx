@@ -1,52 +1,124 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  lookupOverlayQuote,
+  peekOverlayQuote,
+  totalVideoSession,
+  type OverlayQuote,
+} from '../pricing';
 import { formatUsd } from '../pricing/condition';
-import { loadImageFromFile, startCamera, stopCamera, type CameraSession } from '../vision';
+import {
+  attachMediaStream,
+  createDemoCardStream,
+  createVideoCardTracker,
+  loadImageFromFile,
+  startCamera,
+  stopCamera,
+  warmupOcr,
+  type CameraSession,
+  type DemoCardStream,
+  type DemoStreamMode,
+  type TrackedCard,
+  type VideoCardTracker,
+} from '../vision';
 import { ArOverlay } from './ArOverlay';
 import type { ArDetection, ArSource } from './arTypes';
-import { canvasFromMedia, cropNormBox, detectCardBoxes } from './detectCards';
-import { composeDemoPortfolio } from './demoPortfolio';
-import { identifyCrop, identifyKnownCard } from './identify';
 import { mediaContentRect } from './mediaLayout';
+import { ocrLookupInput, quoteKey, trackToDetection } from './overlayModel';
+import {
+  canvasFromImage,
+  detectPhotoCards,
+  identifyPhotoCard,
+  photoCardsToDetections,
+  type PhotoScanCard,
+} from './scanPhoto';
 
-const SCAN_INTERVAL_MS = 2200;
+const DEMO_MODES: DemoStreamMode[] = ['single', 'spread', 'binder'];
 
 export function ArScanner() {
   const stageRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const fileVideoRef = useRef<HTMLVideoElement>(null);
+  const demoCanvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<CameraSession | null>(null);
+  const trackerRef = useRef<VideoCardTracker | null>(null);
+  const demoRef = useRef<DemoCardStream | null>(null);
   const objectUrlRef = useRef<string | null>(null);
-  const scanLockRef = useRef(false);
+  const quotesRef = useRef(new Map<string, OverlayQuote | null>());
+  const lookingUpRef = useRef(new Set<string>());
+  const pricedKeysRef = useRef(new Map<string, string>());
   const scanGenRef = useRef(0);
   const sourceRef = useRef<ArSource>('idle');
 
   const [source, setSource] = useState<ArSource>('idle');
+  const [demoMode, setDemoMode] = useState<DemoStreamMode>('binder');
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [mediaSize, setMediaSize] = useState({ width: 0, height: 0 });
   const [viewport, setViewport] = useState({ width: window.innerWidth, height: window.innerHeight });
-  const [detections, setDetections] = useState<ArDetection[]>([]);
+  const [tracks, setTracks] = useState<TrackedCard[]>([]);
+  const [photoCards, setPhotoCards] = useState<PhotoScanCard[]>([]);
+  const [quoteVersion, setQuoteVersion] = useState(0);
   const [status, setStatus] = useState('Choose Live Camera, Upload, or Demo.');
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [videoPaused, setVideoPaused] = useState(true);
   const [videoTime, setVideoTime] = useState(0);
   const [videoDuration, setVideoDuration] = useState(0);
+  const [demoUsesCanvas, setDemoUsesCanvas] = useState(false);
 
   sourceRef.current = source;
 
-  const fit = source === 'camera' ? 'cover' : 'contain';
+  const fit: 'cover' | 'contain' = source === 'camera' ? 'cover' : 'contain';
   const contentRect = useMemo(
     () => mediaContentRect(viewport.width, viewport.height, mediaSize.width, mediaSize.height, fit),
     [fit, mediaSize.height, mediaSize.width, viewport.height, viewport.width],
   );
 
-  const priced = detections.filter((item) => item.status === 'matched' && typeof item.price === 'number');
-  const onScreenTotal = priced.reduce((sum, item) => sum + (item.price ?? 0), 0);
+  const detections: ArDetection[] = useMemo(() => {
+    void quoteVersion;
+    if (source === 'photo') {
+      return photoCardsToDetections(photoCards, lookingUpRef.current);
+    }
+    return tracks.map((track) => {
+      const quote = quotesRef.current.get(track.trackId);
+      return trackToDetection(track, quote, lookingUpRef.current.has(track.trackId));
+    });
+  }, [photoCards, quoteVersion, source, tracks]);
+
+  const sessionTotal = useMemo(
+    () =>
+      totalVideoSession(
+        detections.map((item) => ({
+          trackId: item.id,
+          cardId: item.cardId,
+          name: item.name,
+          number: item.collectorNumber,
+          marketPrice: item.status === 'matched' ? item.price : null,
+        })),
+      ),
+    [detections],
+  );
 
   const revokeObjectUrl = useCallback(() => {
     if (objectUrlRef.current) {
       URL.revokeObjectURL(objectUrlRef.current);
       objectUrlRef.current = null;
+    }
+  }, []);
+
+  const stopTracker = useCallback(() => {
+    trackerRef.current?.stop();
+    trackerRef.current = null;
+    setTracks([]);
+  }, []);
+
+  const stopDemo = useCallback(() => {
+    demoRef.current?.stop();
+    demoRef.current = null;
+    setDemoUsesCanvas(false);
+    const canvas = demoCanvasRef.current;
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      ctx?.clearRect(0, 0, canvas.width, canvas.height);
     }
   }, []);
 
@@ -56,19 +128,113 @@ export function ArScanner() {
     if (videoRef.current) videoRef.current.srcObject = null;
   }, []);
 
+  const resetQuotes = useCallback(() => {
+    quotesRef.current.clear();
+    lookingUpRef.current.clear();
+    pricedKeysRef.current.clear();
+    setQuoteVersion((value) => value + 1);
+  }, []);
+
   const resetMedia = useCallback(() => {
     scanGenRef.current += 1;
-    scanLockRef.current = false;
+    stopTracker();
+    stopDemo();
     stopLiveCamera();
     revokeObjectUrl();
+    resetQuotes();
     setPhotoUrl(null);
-    setDetections([]);
+    setPhotoCards([]);
     setMediaSize({ width: 0, height: 0 });
     setVideoPaused(true);
     setVideoTime(0);
     setVideoDuration(0);
     setCameraError(null);
-  }, [revokeObjectUrl, stopLiveCamera]);
+    const fileVideo = fileVideoRef.current;
+    if (fileVideo) {
+      fileVideo.pause();
+      fileVideo.removeAttribute('src');
+      fileVideo.load();
+    }
+  }, [resetQuotes, revokeObjectUrl, stopDemo, stopLiveCamera, stopTracker]);
+
+  const requestQuote = useCallback((id: string, name?: string, collectorNumber?: string) => {
+    const inputName = name?.trim();
+    const inputNumber = collectorNumber?.trim();
+    if (!inputName && !inputNumber) return;
+
+    const key = quoteKey(inputName, inputNumber);
+    if (pricedKeysRef.current.get(id) === key && quotesRef.current.has(id)) return;
+
+    const peeked = inputName ? peekOverlayQuote(inputName, inputNumber) : undefined;
+    if (peeked) {
+      quotesRef.current.set(id, peeked);
+      pricedKeysRef.current.set(id, key);
+      lookingUpRef.current.delete(id);
+      setQuoteVersion((value) => value + 1);
+      return;
+    }
+
+    if (lookingUpRef.current.has(id) && pricedKeysRef.current.get(id) === key) return;
+    lookingUpRef.current.add(id);
+    pricedKeysRef.current.set(id, key);
+    const generation = scanGenRef.current;
+    void lookupOverlayQuote({ name: inputName, collectorNumber: inputNumber }).then((quote) => {
+      if (scanGenRef.current !== generation) return;
+      quotesRef.current.set(id, quote);
+      lookingUpRef.current.delete(id);
+      setQuoteVersion((value) => value + 1);
+    });
+  }, []);
+
+  const handleTracks = useCallback(
+    (next: TrackedCard[]) => {
+      setTracks(next);
+      const liveIds = new Set(next.map((track) => track.trackId));
+      for (const id of [...quotesRef.current.keys()]) {
+        if (!liveIds.has(id)) {
+          quotesRef.current.delete(id);
+          lookingUpRef.current.delete(id);
+          pricedKeysRef.current.delete(id);
+        }
+      }
+      for (const track of next) {
+        const input = ocrLookupInput(track.ocrResult);
+        if (input) requestQuote(track.trackId, input.name, input.collectorNumber);
+      }
+      if (!next.length) {
+        if (sourceRef.current === 'camera') setStatus('Point the camera at one or more cards.');
+        else if (sourceRef.current === 'video') setStatus('Play the video or scrub to a frame with cards.');
+        else if (sourceRef.current === 'demo') setStatus('Locking onto demo cards…');
+        return;
+      }
+      const identified = next.filter((track) => track.status === 'identified').length;
+      setStatus(
+        next.length > 1
+          ? `Tracking ${next.length} cards${identified ? ` · ${identified} identified` : ''}`
+          : identified
+            ? 'Card locked'
+            : 'Identifying card…',
+      );
+    },
+    [requestQuote],
+  );
+
+  const startTracker = useCallback(
+    (media: HTMLVideoElement | HTMLCanvasElement) => {
+      stopTracker();
+      const tracker = createVideoCardTracker({
+        maxCards: 9,
+        detectWidth: 420,
+        ocrIntervalMs: 900,
+        enableOcr: true,
+      });
+      tracker.attach(media);
+      tracker.subscribe(handleTracks);
+      tracker.start();
+      trackerRef.current = tracker;
+    },
+    [handleTracks, stopTracker],
+  );
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -81,78 +247,14 @@ export function ArScanner() {
   }, []);
 
   useEffect(() => {
+    void warmupOcr();
     return () => {
+      stopTracker();
+      stopDemo();
       stopLiveCamera();
       revokeObjectUrl();
     };
-  }, [revokeObjectUrl, stopLiveCamera]);
-
-  const applyIdentified = useCallback((id: string, identified: Awaited<ReturnType<typeof identifyKnownCard>> | null) => {
-    setDetections((current) =>
-      current.map((item) =>
-        item.id === id
-          ? identified
-            ? {
-                ...item,
-                status: 'matched',
-                name: identified.name,
-                setName: identified.setName,
-                collectorNumber: identified.collectorNumber,
-                cardId: identified.cardId,
-                price: identified.price,
-              }
-            : { ...item, status: 'unmatched', name: 'No match', price: null }
-          : item,
-      ),
-    );
-  }, []);
-
-  const scanCanvas = useCallback(
-    async (canvas: HTMLCanvasElement, origin: 'camera' | 'upload' | 'sample', fallbackFullFrame: boolean) => {
-      if (scanLockRef.current) return;
-      const generation = scanGenRef.current;
-      scanLockRef.current = true;
-      try {
-        const boxes = detectCardBoxes(canvas, { fallbackFullFrame });
-        if (scanGenRef.current !== generation) return;
-        if (!boxes.length) {
-          if (sourceRef.current === 'camera' || sourceRef.current === 'video') {
-            setDetections([]);
-            setStatus('Point the camera at one or more cards.');
-          }
-          return;
-        }
-
-        const next = boxes.map((box, index) => ({
-          id: `scan-${index}-${Math.round(box.x * 1000)}-${Math.round(box.y * 1000)}`,
-          box,
-          status: 'scanning' as const,
-        }));
-        setDetections(next);
-        setStatus(boxes.length > 1 ? `Tracking ${boxes.length} cards…` : 'Identifying card…');
-
-        for (const detection of next) {
-          if (scanGenRef.current !== generation) break;
-          const crop = cropNormBox(canvas, detection.box);
-          try {
-            const identified = await identifyCrop(crop, origin);
-            if (scanGenRef.current !== generation) break;
-            applyIdentified(detection.id, identified);
-          } catch {
-            if (scanGenRef.current !== generation) break;
-            applyIdentified(detection.id, null);
-          }
-        }
-
-        if (scanGenRef.current === generation) {
-          setStatus(boxes.length > 1 ? `${boxes.length} cards in frame` : 'Card locked');
-        }
-      } finally {
-        if (scanGenRef.current === generation) scanLockRef.current = false;
-      }
-    },
-    [applyIdentified],
-  );
+  }, [revokeObjectUrl, stopDemo, stopLiveCamera, stopTracker]);
 
   async function startLiveCamera() {
     resetMedia();
@@ -163,9 +265,9 @@ export function ArScanner() {
       cameraRef.current = session;
       const video = videoRef.current;
       if (!video) return;
-      video.srcObject = session.stream;
-      await video.play();
+      await attachMediaStream(video, session.stream);
       setMediaSize({ width: video.videoWidth || 1280, height: video.videoHeight || 720 });
+      startTracker(video);
       setStatus('Live camera ready. Hold a card in frame.');
     } catch (error) {
       setSource('idle');
@@ -174,31 +276,59 @@ export function ArScanner() {
     }
   }
 
-  async function startDemo() {
+  async function startDemo(mode: DemoStreamMode = demoMode) {
     resetMedia();
     setSource('demo');
-    setStatus('Loading demo portfolio…');
-    const portfolio = await composeDemoPortfolio();
-    setPhotoUrl(portfolio.dataUrl);
-    setMediaSize({ width: portfolio.width, height: portfolio.height });
-    setDetections(
-      portfolio.cards.map((card) => ({
-        id: card.cardId,
-        box: card.box,
-        status: 'scanning',
-        name: card.name,
-        setName: card.setName,
-        collectorNumber: card.collectorNumber,
-      })),
-    );
+    setDemoMode(mode);
+    setStatus(`Starting ${mode} demo…`);
+    const video = videoRef.current;
+    const canvasHost = demoCanvasRef.current;
+    if (!video) return;
 
-    await Promise.all(
-      portfolio.cards.map(async (card) => {
-        const identified = await identifyKnownCard(card);
-        applyIdentified(card.cardId, identified);
-      }),
-    );
-    setStatus('Demo portfolio priced');
+    const demo = createDemoCardStream({ mode, width: 1280, height: 720, fps: 30 });
+    demoRef.current = demo;
+    demo.start();
+
+    try {
+      if (demo.stream) {
+        await demo.attachTo(video);
+        await waitForVideo(video);
+        setDemoUsesCanvas(false);
+        setMediaSize({ width: video.videoWidth || demo.canvas.width, height: video.videoHeight || demo.canvas.height });
+        startTracker(video);
+      } else if (canvasHost) {
+        canvasHost.width = demo.canvas.width;
+        canvasHost.height = demo.canvas.height;
+        setDemoUsesCanvas(true);
+        setMediaSize({ width: demo.canvas.width, height: demo.canvas.height });
+        const pump = () => {
+          if (demoRef.current !== demo) return;
+          const ctx = canvasHost.getContext('2d');
+          ctx?.drawImage(demo.canvas, 0, 0);
+          requestAnimationFrame(pump);
+        };
+        pump();
+        startTracker(demo.canvas);
+      }
+      setStatus(`${labelForMode(mode)} demo running`);
+    } catch (error) {
+      setSource('idle');
+      setStatus(error instanceof Error ? error.message : 'Unable to start the demo stream.');
+    }
+  }
+
+  function switchDemoMode(mode: DemoStreamMode) {
+    const demo = demoRef.current;
+    if (!demo || source !== 'demo') {
+      void startDemo(mode);
+      return;
+    }
+    demo.setMode(mode);
+    setDemoMode(mode);
+    resetQuotes();
+    const media = demoUsesCanvas ? demo.canvas : videoRef.current;
+    if (media) startTracker(media);
+    setStatus(`${labelForMode(mode)} demo running`);
   }
 
   async function handleUpload(file: File) {
@@ -208,13 +338,18 @@ export function ArScanner() {
       objectUrlRef.current = url;
       setSource('video');
       setPhotoUrl(null);
-      setStatus('Video loaded. Detection runs while it plays.');
+      setStatus('Video loaded. Tracking runs while it plays.');
       const video = fileVideoRef.current;
-      if (video) {
-        video.src = url;
-        await video.play().catch(() => undefined);
-        setVideoPaused(video.paused);
-      }
+      if (!video) return;
+      video.srcObject = null;
+      video.src = url;
+      video.playsInline = true;
+      video.muted = true;
+      await video.play().catch(() => undefined);
+      await waitForVideo(video);
+      setVideoPaused(video.paused);
+      setMediaSize({ width: video.videoWidth, height: video.videoHeight });
+      startTracker(video);
       return;
     }
 
@@ -223,46 +358,50 @@ export function ArScanner() {
       return;
     }
 
+    const generation = scanGenRef.current;
     setSource('photo');
     setStatus('Reading photo…');
     const image = await loadImageFromFile(file);
-    const canvas = canvasFromMedia(image, image.naturalWidth || image.width, image.naturalHeight || image.height);
+    if (scanGenRef.current !== generation) return;
+    const canvas = canvasFromImage(image);
     setPhotoUrl(canvas.toDataURL('image/jpeg', 0.9));
     setMediaSize({ width: canvas.width, height: canvas.height });
-    await scanCanvas(canvas, 'upload', true);
+
+    const found = detectPhotoCards(image);
+    const nextCards: PhotoScanCard[] = found.map((card, index) => ({
+      id: `photo-${index + 1}`,
+      box: card.bbox,
+    }));
+    setPhotoCards(nextCards);
+    setStatus(found.length > 1 ? `Scanning ${found.length} cards…` : 'Identifying card…');
+
+    for (const card of nextCards) {
+      if (scanGenRef.current !== generation) return;
+      lookingUpRef.current.add(card.id);
+      setQuoteVersion((value) => value + 1);
+      try {
+        const identified = await identifyPhotoCard(canvas, card.box);
+        if (scanGenRef.current !== generation) return;
+        lookingUpRef.current.delete(card.id);
+        setPhotoCards((current) =>
+          current.map((item) =>
+            item.id === card.id ? { ...item, ocr: identified.ocr, quote: identified.quote } : item,
+          ),
+        );
+        if (identified.quote) quotesRef.current.set(card.id, identified.quote);
+      } catch {
+        if (scanGenRef.current !== generation) return;
+        lookingUpRef.current.delete(card.id);
+        setPhotoCards((current) =>
+          current.map((item) => (item.id === card.id ? { ...item, quote: null } : item)),
+        );
+      }
+    }
+
+    if (scanGenRef.current === generation) {
+      setStatus(found.length > 1 ? `${found.length} cards priced` : 'Card locked');
+    }
   }
-
-  useEffect(() => {
-    if (source !== 'camera') return;
-    const timer = window.setInterval(() => {
-      const video = videoRef.current;
-      if (!video || video.readyState < 2 || scanLockRef.current) return;
-      setMediaSize({ width: video.videoWidth, height: video.videoHeight });
-      const canvas = canvasFromMedia(video, video.videoWidth, video.videoHeight);
-      void scanCanvas(canvas, 'camera', false);
-    }, SCAN_INTERVAL_MS);
-    return () => window.clearInterval(timer);
-  }, [scanCanvas, source]);
-
-  const scanVideoFrame = useCallback(
-    (video: HTMLVideoElement | null) => {
-      if (!video || video.readyState < 2 || !video.videoWidth || scanLockRef.current) return;
-      setMediaSize({ width: video.videoWidth, height: video.videoHeight });
-      const canvas = canvasFromMedia(video, video.videoWidth, video.videoHeight);
-      void scanCanvas(canvas, 'upload', true);
-    },
-    [scanCanvas],
-  );
-
-  useEffect(() => {
-    if (source !== 'video') return;
-    const timer = window.setInterval(() => {
-      const video = fileVideoRef.current;
-      if (!video || video.paused) return;
-      scanVideoFrame(video);
-    }, SCAN_INTERVAL_MS);
-    return () => window.clearInterval(timer);
-  }, [scanVideoFrame, source]);
 
   function toggleVideoPlayback() {
     const video = fileVideoRef.current;
@@ -278,12 +417,15 @@ export function ArScanner() {
     void video.play();
   }
 
+  const liveVisible = (source === 'camera' || source === 'demo') && !demoUsesCanvas;
+  const demoCanvasVisible = source === 'demo' && demoUsesCanvas;
+
   return (
     <div className="ar-shell">
       <div className="ar-stage" ref={stageRef}>
         <video
           ref={videoRef}
-          className={source === 'camera' ? 'ar-media cover visible' : 'ar-media cover'}
+          className={`ar-media ${source === 'camera' ? 'cover' : 'contain'}${liveVisible ? ' visible' : ''}`}
           playsInline
           muted
           autoPlay
@@ -291,6 +433,10 @@ export function ArScanner() {
             const video = event.currentTarget;
             setMediaSize({ width: video.videoWidth, height: video.videoHeight });
           }}
+        />
+        <canvas
+          ref={demoCanvasRef}
+          className={`ar-media contain${demoCanvasVisible ? ' visible' : ''}`}
         />
         <video
           ref={fileVideoRef}
@@ -302,17 +448,16 @@ export function ArScanner() {
             setMediaSize({ width: video.videoWidth, height: video.videoHeight });
             setVideoDuration(video.duration || 0);
           }}
-          onLoadedData={(event) => scanVideoFrame(event.currentTarget)}
           onTimeUpdate={(event) => setVideoTime(event.currentTarget.currentTime)}
           onPlay={() => setVideoPaused(false)}
           onPause={() => setVideoPaused(true)}
           onEnded={() => setVideoPaused(true)}
         />
-        {photoUrl && (source === 'photo' || source === 'demo') ? (
+        {photoUrl && source === 'photo' ? (
           <img
             className="ar-media contain visible"
             src={photoUrl}
-            alt={source === 'demo' ? 'Demo portfolio page' : 'Uploaded card photo'}
+            alt="Uploaded card photo"
             onLoad={(event) => {
               const image = event.currentTarget;
               setMediaSize({ width: image.naturalWidth, height: image.naturalHeight });
@@ -335,11 +480,11 @@ export function ArScanner() {
           viewportHeight={viewport.height}
         />
 
-        <div className="ar-total" aria-live="polite">
+        <div className="ar-total" aria-live="polite" data-testid="on-screen-total">
           <span>On-screen total</span>
-          <strong>{formatUsd(onScreenTotal)}</strong>
+          <strong>{formatUsd(sessionTotal.totalValue)}</strong>
           <em>
-            {priced.length} card{priced.length === 1 ? '' : 's'}
+            {sessionTotal.cardCount} card{sessionTotal.cardCount === 1 ? '' : 's'}
           </em>
         </div>
 
@@ -377,11 +522,24 @@ export function ArScanner() {
             className={source === 'photo' || source === 'video' ? 'active' : ''}
             onClick={() => fileInputRef.current?.click()}
           >
-            Upload Photo or Video
+            Upload
           </button>
-          <button type="button" className={source === 'demo' ? 'active' : ''} onClick={() => void startDemo()}>
+          <button type="button" className={source === 'demo' ? 'active' : ''} onClick={() => void startDemo(demoMode)}>
             Demo
           </button>
+          {source === 'demo'
+            ? DEMO_MODES.map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  className={demoMode === mode ? 'active' : ''}
+                  data-testid={`demo-mode-${mode}`}
+                  onClick={() => switchDemoMode(mode)}
+                >
+                  {labelForMode(mode)}
+                </button>
+              ))
+            : null}
         </div>
 
         <p className="ar-status" aria-live="polite">
@@ -402,4 +560,24 @@ export function ArScanner() {
       </div>
     </div>
   );
+}
+
+function labelForMode(mode: DemoStreamMode): string {
+  if (mode === 'single') return 'Single';
+  if (mode === 'spread') return 'Spread';
+  return 'Binder';
+}
+
+function waitForVideo(video: HTMLVideoElement): Promise<void> {
+  if (video.readyState >= 2 && video.videoWidth > 0) return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = () => {
+      video.removeEventListener('loadeddata', done);
+      video.removeEventListener('playing', done);
+      resolve();
+    };
+    video.addEventListener('loadeddata', done);
+    video.addEventListener('playing', done);
+    window.setTimeout(done, 800);
+  });
 }

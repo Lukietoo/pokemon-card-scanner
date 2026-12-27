@@ -1,0 +1,88 @@
+import { lookupOverlayQuote, type OverlayQuote } from '../pricing';
+import type { OcrExtraction } from '../types';
+import {
+  detectCardsInFrame,
+  preprocessCardImage,
+  recognizeCard,
+  type DetectedCard,
+  warmupOcr,
+} from '../vision';
+import type { NormBox } from './arTypes';
+import { ocrLookupInput, photoBoxToDetection } from './overlayModel';
+import type { ArDetection } from './arTypes';
+
+export interface PhotoScanCard {
+  id: string;
+  box: NormBox;
+  ocr?: OcrExtraction;
+  quote?: OverlayQuote | null;
+}
+
+export function canvasFromImage(image: HTMLImageElement): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, image.naturalWidth || image.width);
+  canvas.height = Math.max(1, image.naturalHeight || image.height);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas is not available');
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+export function detectPhotoCards(image: HTMLImageElement): DetectedCard[] {
+  const detected = detectCardsInFrame(image, { maxCards: 9 });
+  if (detected.length) return detected;
+  return [
+    {
+      bbox: { x: 0.03, y: 0.03, width: 0.94, height: 0.94 },
+      corners: [
+        { x: 0.03, y: 0.03 },
+        { x: 0.97, y: 0.03 },
+        { x: 0.97, y: 0.97 },
+        { x: 0.03, y: 0.97 },
+      ],
+      score: 0.4,
+    },
+  ];
+}
+
+export function cropNormalizedBox(source: HTMLCanvasElement, box: NormBox): HTMLCanvasElement {
+  const padX = box.width * 0.012;
+  const padY = box.height * 0.012;
+  const x = Math.max(0, (box.x - padX) * source.width);
+  const y = Math.max(0, (box.y - padY) * source.height);
+  const width = Math.min(source.width - x, (box.width + padX * 2) * source.width);
+  const height = Math.min(source.height - y, (box.height + padY * 2) * source.height);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(width));
+  canvas.height = Math.max(1, Math.round(height));
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas is not available');
+  ctx.drawImage(source, x, y, width, height, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+export async function identifyPhotoCard(
+  source: HTMLCanvasElement,
+  box: NormBox,
+): Promise<{ ocr: OcrExtraction; quote: OverlayQuote | null }> {
+  await warmupOcr();
+  const crop = cropNormalizedBox(source, box);
+  const ocr = await recognizeCard(preprocessCardImage(crop));
+  const input = ocrLookupInput(ocr);
+  if (!input) return { ocr, quote: null };
+  const quote = await lookupOverlayQuote(input);
+  return { ocr, quote };
+}
+
+export function photoCardsToDetections(cards: PhotoScanCard[], lookingUpIds: Set<string>): ArDetection[] {
+  return cards.map((card) =>
+    photoBoxToDetection(
+      card.id,
+      card.box,
+      card.ocr,
+      card.quote,
+      lookingUpIds.has(card.id),
+      Boolean(card.ocr),
+    ),
+  );
+}

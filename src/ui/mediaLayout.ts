@@ -35,7 +35,11 @@ export function boxToScreen(box: NormBox, content: ScreenRect): ScreenRect {
   };
 }
 
-export function badgeAnchor(box: ScreenRect, viewportWidth: number, viewportHeight: number): {
+export function badgeAnchor(
+  box: ScreenRect,
+  viewportWidth: number,
+  viewportHeight: number,
+): {
   left: number;
   top: number;
   width: number;
@@ -43,19 +47,24 @@ export function badgeAnchor(box: ScreenRect, viewportWidth: number, viewportHeig
 } {
   const badgeWidth = Math.min(220, Math.max(108, Math.min(Math.max(box.width - 12, 108), box.width * 0.92)));
   const badgeHeight = 54;
-  const nearTopEdge = box.top < 18;
-  const placement: 'above' | 'below' | 'inside' = 'inside';
-
-  let left = box.left + (box.width - badgeWidth) / 2;
-  let top = nearTopEdge ? box.top + 8 : box.top + box.height - badgeHeight - 8;
+  const topReserve = 10;
   const hudReserve = 92;
 
-  left = Math.max(8, Math.min(left, viewportWidth - badgeWidth - 8));
-  top = Math.max(box.top + 6, Math.min(top, box.top + box.height - badgeHeight - 6));
-  if (top + badgeHeight > viewportHeight - hudReserve) {
-    top = Math.max(box.top + 8, viewportHeight - hudReserve - badgeHeight);
+  let left = box.left + (box.width - badgeWidth) / 2;
+  let top = box.top + 8;
+  let placement: 'above' | 'below' | 'inside' = 'inside';
+
+  if (box.height < badgeHeight + 20 && box.top >= badgeHeight + topReserve) {
+    top = Math.max(topReserve, box.top - badgeHeight - 6);
+    placement = 'above';
   }
+
+  left = Math.max(8, Math.min(left, viewportWidth - badgeWidth - 8));
   top = Math.max(8, Math.min(top, viewportHeight - badgeHeight - 8));
+  if (top + badgeHeight > viewportHeight - hudReserve && box.top > badgeHeight + 16) {
+    top = Math.max(8, box.top - badgeHeight - 6);
+    placement = 'above';
+  }
 
   return { left, top, width: badgeWidth, placement };
 }

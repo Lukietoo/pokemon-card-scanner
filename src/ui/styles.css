@@ -77,6 +77,10 @@ button.active {
   object-fit: contain;
 }
 
+canvas.ar-media {
+  object-fit: contain;
+}
+
 .ar-media.visible {
   display: block;
 }
@@ -202,8 +206,13 @@ button.active {
   line-height: 1.25;
 }
 
-.ar-badge.scanning strong {
+.ar-badge.scanning strong,
+.ar-badge.unmatched strong {
   color: var(--muted);
+}
+
+.ar-badge.unmatched {
+  border-color: rgba(255, 123, 123, 0.45);
 }
 
 .ar-total {
@@ -240,9 +249,11 @@ button.active {
   bottom: calc(0.9rem + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 0.4rem;
   padding: 0.38rem;
-  border-radius: 999px;
+  border-radius: 28px;
   background: var(--glass);
   border: 1px solid var(--line);
   backdrop-filter: blur(18px);
@@ -305,13 +316,14 @@ button.active {
 @media (max-width: 720px) {
   .ar-hud {
     width: calc(100vw - 1rem);
-    justify-content: space-between;
+    justify-content: center;
   }
 
   .ar-hud button {
-    flex: 1 1 0;
-    padding: 0.55rem 0.4rem;
+    flex: 1 1 auto;
+    padding: 0.5rem 0.55rem;
     font-size: 0.74rem;
+    min-height: 38px;
   }
 
   .ar-status {

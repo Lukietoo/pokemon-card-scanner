@@ -1,67 +1,72 @@
 # Pokémon Card Scanner
 
-Visual collection price scanner demo. Point a camera at a card, upload photos, or run a built-in sample scan. The app reads the card with on-device OCR, matches the print, and looks up market prices.
+Full-screen AR price scanner for Pokémon cards. Point a camera at a card, binder page, or spread, upload a photo or video, or run the built-in animated demo. The app tracks every card in frame, reads it with on-device OCR, and pins a live market-price badge on top of each card.
 
 No paid API key is required.
 
 ## Demo flow
 
-1. Open the Scanner panel and choose **Try Sample Scan**, start the camera, or upload one or more photos.
-2. The vision pipeline crops the card, normalizes contrast, and OCRs the title bar, HP, and collector number with Tesseract.js.
-3. The pricing API matches the OCR output to candidate printings and returns TCGplayer and Cardmarket quotes.
-4. Add the selected print to the Collection Binder. Variant, condition, quantity, running total, and CSV/JSON export stay in `localStorage`.
+1. Open the full-screen viewport and choose **Live Camera**, **Upload**, or **Demo**.
+2. In Demo mode, switch **Single**, **Spread**, or **Binder** to showcase 1 card, a 4-card layout, or a 9-card binder page.
+3. The vision tracker follows each card, OCRs the title and collector number, and looks up a compact overlay quote.
+4. Glowing boxes and floating price badges stay pinned to each card. The **On-screen total** pill sums the cards currently in view.
+
+Uploaded photos of a single card or a binder page run the same per-card detection, OCR, and overlay pricing. Uploaded `.mp4` / `.webm` / `.mov` clips support play, pause, and scrub while tracking continues.
 
 ## Architecture
 
-The repo is split so each layer can be owned independently:
-
 | Folder | Responsibility |
 | --- | --- |
-| `src/types/` | Shared TypeScript contracts: `ScannedCardResult`, `CardPriceQuote`, `CardVariant`, `CardCondition`, `CollectionEntry`, `CollectionValuation` |
-| `src/vision/` | Webcam/mobile viewfinder, drag-and-drop upload, sample scans, card crop/normalization, Tesseract OCR, candidate refinement triggers |
-| `src/pricing/` | Fuzzy matching helpers, condition multipliers, collection valuation, and the browser client for the price API |
-| `src/ui/` | Dark collector UI: Scanner panel, live price breakdown, Collection Binder |
-| `server/` | Express API for lookup, caching, live price fetch, and cached fallback |
+| `src/types/` | Shared TypeScript contracts for OCR, matches, prices, and collection records |
+| `src/vision/` | Webcam helpers, multi-card detection, live video tracker, Tesseract OCR, and the animated demo stream |
+| `src/pricing/` | Overlay quote client, TTL cache, fuzzy matching, and on-screen session totals |
+| `src/ui/` | Full-screen AR viewport, tracked bounding boxes, floating price badges, and the compact HUD |
+| `server/` | Express lookup/overlay routes, in-memory cache, live price fetch, and cached fallback |
 
 ### Vision
 
-- `getUserMedia` viewfinder with front/back camera switch and a card-alignment frame
-- Drag-and-drop or file picker upload, including batch scans
-- Client-side preprocessing: card crop, grayscale/contrast normalization, title-bar and collector-number region crops
-- Tesseract.js OCR for name, collector number (`4/102`, `199/165`), and HP
-- Sample card images that run through the same scan-to-price pipeline
-- Manual candidate refinement when OCR confidence is low
+- `createVideoCardTracker()` follows up to 9 cards on webcam, uploaded video, or the demo canvas/stream
+- `detectCardsInFrame()` finds every card in a still photo or binder page
+- `createDemoCardStream({ mode: 'single' \| 'spread' \| 'binder' })` renders the animated showcase feed
+- Tesseract.js OCR reads name, collector number (`4/102`, `199/165`), and HP for each tracked crop
 
 ### Pricing
 
-- Backend routes under `/api/lookup`, `/api/cards/:id`, and `/api/prices/:id`
-- Live queries against the Pokémon TCG API: `https://api.pokemontcg.io/v2/cards`
-- Fuzzy matching from OCR name + collector number to top printings
-- In-memory response caching
-- If the upstream API is slow, rate-limited, or returning errors, the server falls back to TCGdex live quotes and then bundled cached prices for iconic cards
+- Browser helpers `lookupOverlayQuote()` / `peekOverlayQuote()` call the TTL-cached `/api/overlay` endpoint
+- `totalVideoSession()` computes the floating on-screen total for the cards currently tracked
+- Live queries go to the Pokémon TCG API, then TCGdex, then the bundled fallback catalog
 - Every quote is labeled **Live**, **Cached**, or **Cached fallback**
-- Condition multipliers: Near Mint 1.00, Lightly Played 0.85, Moderately Played 0.70, Heavily Played 0.50, Damaged 0.30
+
+### UI
+
+- Strict `100vw × 100dvh` viewport with no dashboard or sidebar
+- Normalized `0..1` boxes mapped through `object-fit: cover` and `object-fit: contain` so badges stay pinned on desktop and mobile
+- Minimal floating HUD for camera, upload, demo, and the Single / Spread / Binder toggle
 
 ## Run locally
 
 ```bash
 npm install
-npm run build:catalog   # optional refresh of server/data/catalog.json
 npm run dev
 ```
 
 - UI: [http://localhost:5173](http://localhost:5173)
 - API: [http://localhost:3001/api/health](http://localhost:3001/api/health)
 
-Production build:
-
 ```bash
+npm test
 npm run build
 npm start
 ```
 
 Then open [http://localhost:3000](http://localhost:3000).
 
+Optional catalog refresh:
+
+```bash
+npm run build:catalog
+```
+
 ## Notes
 
-The public Pokémon TCG API can be intermittent. The scanner still identifies cards from the bundled catalog and keeps the demo usable with clearly labeled live or cached prices. Sample scans use official card art stored in `public/samples/`.
+The public Pokémon TCG API can be intermittent. The scanner still identifies cards from the bundled catalog and keeps the demo usable with clearly labeled live or cached prices. Sample card art lives in `public/samples/` and is used by the demo stream.
