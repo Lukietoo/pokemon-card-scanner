@@ -1,9 +1,16 @@
-export interface CropRegion {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
+import {
+  clampRegion,
+  detectCardRegionFromRaster,
+  findTextBand,
+  percentileContrastStretch,
+  reduceGlare,
+  toGrayscale,
+  unsharpMask,
+  type CropRegion,
+  type RasterImage,
+} from './imageOps';
+
+export type { CropRegion };
 
 export interface PreprocessedCard {
   cardCanvas: HTMLCanvasElement;
@@ -15,7 +22,7 @@ export interface PreprocessedCard {
 
 const CARD_ASPECT = 63 / 88;
 
-export async function loadImageFromFile(file: File): Promise<HTMLImageElement> {
+export async function loadImageFromFile(file: File | Blob): Promise<HTMLImageElement> {
   const url = URL.createObjectURL(file);
   try {
     return await loadImage(url);
@@ -63,82 +70,22 @@ export function cropCanvas(source: HTMLCanvasElement, region: CropRegion): HTMLC
 }
 
 export function detectCardRegion(source: HTMLCanvasElement): CropRegion {
-  const aspect = source.width / source.height;
-  if (Math.abs(aspect - CARD_ASPECT) < 0.08 || Math.abs(aspect - 1 / CARD_ASPECT) < 0.08) {
-    return { x: 0, y: 0, width: source.width, height: source.height };
-  }
-
-  const ctx = source.getContext('2d');
-  if (!ctx) return { x: 0, y: 0, width: source.width, height: source.height };
-  const { data, width, height } = ctx.getImageData(0, 0, source.width, source.height);
-
-  let minX = width;
-  let minY = height;
-  let maxX = 0;
-  let maxY = 0;
-  let found = 0;
-
-  for (let y = 0; y < height; y += 2) {
-    for (let x = 0; x < width; x += 2) {
-      const i = (y * width + x) * 4;
-      const brightness = (data[i] + data[i + 1] + data[i + 2]) / 3;
-      const saturation = Math.max(data[i], data[i + 1], data[i + 2]) - Math.min(data[i], data[i + 1], data[i + 2]);
-      if (brightness > 28 && (saturation > 18 || brightness > 70)) {
-        found += 1;
-        if (x < minX) minX = x;
-        if (y < minY) minY = y;
-        if (x > maxX) maxX = x;
-        if (y > maxY) maxY = y;
-      }
-    }
-  }
-
-  if (found < 40 || maxX <= minX || maxY <= minY) {
-    return { x: 0, y: 0, width: source.width, height: source.height };
-  }
-
-  const padX = Math.round((maxX - minX) * 0.02);
-  const padY = Math.round((maxY - minY) * 0.02);
-  return {
-    x: Math.max(0, minX - padX),
-    y: Math.max(0, minY - padY),
-    width: Math.min(width, maxX - minX + padX * 2),
-    height: Math.min(height, maxY - minY + padY * 2),
-  };
+  return detectCardRegionFromRaster(readRaster(source));
 }
 
 export function normalizeForOcr(source: HTMLCanvasElement, scale = 2): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.round(source.width * scale));
-  canvas.height = Math.max(1, Math.round(source.height * scale));
+  canvas.width = Math.max(8, Math.round(source.width * scale));
+  canvas.height = Math.max(24, Math.round(source.height * scale));
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas is not available');
   ctx.imageSmoothingEnabled = true;
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
 
-  const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  const pixels = image.data;
-  let min = 255;
-  let max = 0;
-  const gray = new Uint8ClampedArray(canvas.width * canvas.height);
-
-  for (let i = 0, p = 0; i < pixels.length; i += 4, p += 1) {
-    const value = Math.round(pixels[i] * 0.299 + pixels[i + 1] * 0.587 + pixels[i + 2] * 0.114);
-    gray[p] = value;
-    if (value < min) min = value;
-    if (value > max) max = value;
-  }
-
-  const range = Math.max(1, max - min);
-  for (let i = 0, p = 0; i < pixels.length; i += 4, p += 1) {
-    const stretched = Math.round(((gray[p] - min) / range) * 255);
-    const contrasted = stretched < 140 ? Math.max(0, stretched - 18) : Math.min(255, stretched + 22);
-    pixels[i] = contrasted;
-    pixels[i + 1] = contrasted;
-    pixels[i + 2] = contrasted;
-  }
-
-  ctx.putImageData(image, 0, 0);
+  const stretched = percentileContrastStretch(toGrayscale(readRaster(canvas)));
+  writeRaster(canvas, unsharpMask(stretched, 0.18, 1));
   return canvas;
 }
 
@@ -148,37 +95,63 @@ export function preprocessCardImage(image: HTMLImageElement | HTMLCanvasElement)
       ? image
       : canvasFromImage(image, image.naturalWidth || image.width, image.naturalHeight || image.height);
 
-  const region = detectCardRegion(source);
-  const cropped = cropCanvas(source, region);
+  const prepared = reduceGlare(readRaster(source));
+  const preparedCanvas = canvasFromRaster(prepared);
+  const region = detectCardRegion(preparedCanvas);
+  const cropped = cropCanvas(preparedCanvas, region);
   const cardCanvas = normalizeCardSize(cropped);
+  const cardRaster = readRaster(cardCanvas);
 
-  const titleCanvas = normalizeForOcr(
-    cropCanvas(cardCanvas, {
-      x: cardCanvas.width * 0.04,
-      y: cardCanvas.height * 0.015,
-      width: cardCanvas.width * 0.68,
-      height: cardCanvas.height * 0.1,
-    }),
-    3,
+  const titleFallback = clampRegion(
+    {
+      x: cardCanvas.width * 0.02,
+      y: cardCanvas.height * 0.0,
+      width: cardCanvas.width * 0.74,
+      height: cardCanvas.height * 0.14,
+    },
+    cardCanvas.width,
+    cardCanvas.height,
   );
-  const hpCanvas = normalizeForOcr(
-    cropCanvas(cardCanvas, {
-      x: cardCanvas.width * 0.62,
-      y: cardCanvas.height * 0.01,
-      width: cardCanvas.width * 0.36,
-      height: cardCanvas.height * 0.11,
-    }),
-    3,
+  const hpFallback = clampRegion(
+    {
+      x: cardCanvas.width * 0.56,
+      y: cardCanvas.height * 0.0,
+      width: cardCanvas.width * 0.42,
+      height: cardCanvas.height * 0.14,
+    },
+    cardCanvas.width,
+    cardCanvas.height,
   );
-  const numberCanvas = normalizeForOcr(
-    cropCanvas(cardCanvas, {
+  const numberFallback = clampRegion(
+    {
       x: cardCanvas.width * 0.03,
-      y: cardCanvas.height * 0.9,
-      width: cardCanvas.width * 0.94,
-      height: cardCanvas.height * 0.09,
-    }),
-    3,
+      y: cardCanvas.height * 0.86,
+      width: cardCanvas.width * 0.62,
+      height: cardCanvas.height * 0.12,
+    },
+    cardCanvas.width,
+    cardCanvas.height,
   );
+
+  const titleBand = findTextBand(
+    cardRaster,
+    { x: 0, y: 0, width: cardCanvas.width * 0.78, height: cardCanvas.height * 0.2 },
+    titleFallback,
+  );
+  const hpBand = findTextBand(
+    cardRaster,
+    { x: cardCanvas.width * 0.52, y: 0, width: cardCanvas.width * 0.48, height: cardCanvas.height * 0.2 },
+    hpFallback,
+  );
+  const numberBand = findTextBand(
+    cardRaster,
+    { x: 0, y: cardCanvas.height * 0.8, width: cardCanvas.width, height: cardCanvas.height * 0.2 },
+    numberFallback,
+  );
+
+  const titleCanvas = normalizeForOcr(cropCanvas(cardCanvas, pickBand(titleBand, titleFallback, cardCanvas)), 3);
+  const hpCanvas = normalizeForOcr(cropCanvas(cardCanvas, pickBand(hpBand, hpFallback, cardCanvas)), 3);
+  const numberCanvas = normalizeForOcr(cropCanvas(cardCanvas, pickBand(numberBand, numberFallback, cardCanvas)), 3);
 
   return {
     cardCanvas,
@@ -202,6 +175,23 @@ export function captureFrame(
   return canvas;
 }
 
+function pickBand(detected: CropRegion, fallback: CropRegion, canvas: HTMLCanvasElement): CropRegion {
+  const detectedCenter = detected.y + detected.height / 2;
+  const fallbackCenter = fallback.y + fallback.height / 2;
+  const closeEnough = Math.abs(detectedCenter - fallbackCenter) < canvas.height * 0.06;
+  const chosen = closeEnough ? detected : fallback;
+  return clampRegion(
+    {
+      x: fallback.x,
+      y: Math.min(chosen.y, fallback.y),
+      width: fallback.width,
+      height: Math.max(chosen.height, fallback.height),
+    },
+    canvas.width,
+    canvas.height,
+  );
+}
+
 function normalizeCardSize(source: HTMLCanvasElement): HTMLCanvasElement {
   const targetHeight = 880;
   const targetWidth = Math.round(targetHeight * CARD_ASPECT);
@@ -213,5 +203,28 @@ function normalizeCardSize(source: HTMLCanvasElement): HTMLCanvasElement {
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, targetWidth, targetHeight);
   ctx.drawImage(source, 0, 0, targetWidth, targetHeight);
+  return canvas;
+}
+
+function readRaster(canvas: HTMLCanvasElement): RasterImage {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas is not available');
+  const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  return { data: image.data, width: image.width, height: image.height };
+}
+
+function writeRaster(canvas: HTMLCanvasElement, raster: RasterImage): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas is not available');
+  const image = ctx.createImageData(raster.width, raster.height);
+  image.data.set(raster.data);
+  ctx.putImageData(image, 0, 0);
+}
+
+function canvasFromRaster(raster: RasterImage): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = raster.width;
+  canvas.height = raster.height;
+  writeRaster(canvas, raster);
   return canvas;
 }
