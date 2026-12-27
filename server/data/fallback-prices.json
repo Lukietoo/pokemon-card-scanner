@@ -891,76 +891,2373 @@
     "id": "base1-58",
     "name": "Pikachu",
     "number": "58",
-    "hp": 40,
+    "hp": "40",
     "rarity": "Common",
-    "setName": "Base Set",
+    "setName": "Base",
     "printedTotal": 102,
     "images": {
       "small": "https://images.pokemontcg.io/base1/58.png",
       "large": "https://images.pokemontcg.io/base1/58_hires.png"
     },
     "tcgplayer": {
-      "url": null,
-      "updatedAt": "2026-12-26T14:33:54.700Z",
+      "url": "https://prices.pokemontcg.io/tcgplayer/base1-58",
+      "updatedAt": "2026-12-27T04:53:49.429Z",
       "prices": {
         "normal": {
           "low": 1.88,
-          "mid": 5.53,
+          "mid": 5.47,
           "high": 1000,
-          "market": 5.77,
+          "market": 5.76,
           "directLow": null
         }
       }
     },
     "cardmarket": {
       "url": null,
-      "updatedAt": "2026-12-26T14:33:54.123Z",
+      "updatedAt": "2026-12-27T04:53:49.022Z",
       "prices": {
         "averageSellPrice": 11.68,
-        "lowPrice": 0.15,
-        "trendPrice": 25.98,
-        "avg1": 10.95,
-        "avg7": 22.83,
-        "avg30": 11.56
+        "lowPrice": 0.1,
+        "trendPrice": 24.51,
+        "avg1": 4.63,
+        "avg7": 26.69,
+        "avg30": 11.64
       }
-    },
-    "_filledFrom": "tcgdex"
+    }
   },
   "base1-10": {
     "id": "base1-10",
     "name": "Mewtwo",
     "number": "10",
     "hp": "60",
-    "rarity": "Rare",
-    "setName": "Base Set",
+    "rarity": "Rare Holo",
+    "setName": "Base",
     "printedTotal": 102,
     "images": {
       "small": "https://images.pokemontcg.io/base1/10.png",
       "large": "https://images.pokemontcg.io/base1/10_hires.png"
     },
     "tcgplayer": {
-      "updatedAt": "2026-12-26T14:33:54.700Z",
+      "url": "https://prices.pokemontcg.io/tcgplayer/base1-10",
+      "updatedAt": "2026/10/15",
       "prices": {
         "holofoil": {
-          "low": 39.77,
-          "mid": 73.2,
-          "high": 500,
-          "market": 81.26,
-          "directLow": 299.99
+          "low": 37.12,
+          "mid": 62.5,
+          "high": 500.0,
+          "market": 86.16,
+          "directLow": 43.03
         }
       }
     },
     "cardmarket": {
-      "updatedAt": "2026-12-26T14:33:54.123Z",
+      "url": "https://prices.pokemontcg.io/cardmarket/base1-10",
+      "updatedAt": "2026/07/01",
       "prices": {
-        "averageSellPrice": 35.74,
-        "lowPrice": 3,
-        "trendPrice": 44.49,
-        "avg1": 110.71,
-        "avg7": 34.46,
-        "avg30": 34.91
+        "averageSellPrice": 122.49,
+        "lowPrice": 49.99,
+        "trendPrice": 218.64,
+        "germanProLow": 0.0,
+        "suggestedPrice": 0.0,
+        "reverseHoloSell": 0.0,
+        "reverseHoloLow": 0.0,
+        "reverseHoloTrend": 0.0,
+        "lowPriceExPlus": 110.0,
+        "avg1": 565.0,
+        "avg7": 258.12,
+        "avg30": 181.04,
+        "reverseHoloAvg1": 0.0,
+        "reverseHoloAvg7": 0.0,
+        "reverseHoloAvg30": 0.0
+      }
+    }
+  },
+  "base1-1": {
+    "id": "base1-1",
+    "name": "Alakazam",
+    "number": "1",
+    "hp": "80",
+    "rarity": "Rare Holo",
+    "setName": "Base",
+    "printedTotal": 102,
+    "images": {
+      "small": "https://images.pokemontcg.io/base1/1.png",
+      "large": "https://images.pokemontcg.io/base1/1_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base1-1",
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "holofoil": {
+          "low": 43.5,
+          "mid": 58.37,
+          "high": 9999.0,
+          "market": 71.22,
+          "directLow": 52.9
+        }
       }
     },
-    "_filledFrom": "tcgdex"
+    "cardmarket": {
+      "url": "https://prices.pokemontcg.io/cardmarket/base1-1",
+      "updatedAt": "2026/07/01",
+      "prices": {
+        "averageSellPrice": 125.0,
+        "lowPrice": 69.94,
+        "trendPrice": 268.62,
+        "germanProLow": 0.0,
+        "suggestedPrice": 0.0,
+        "reverseHoloSell": 0.0,
+        "reverseHoloLow": 0.0,
+        "reverseHoloTrend": 0.0,
+        "lowPriceExPlus": 250.0,
+        "avg1": 125.0,
+        "avg7": 282.13,
+        "avg30": 188.1,
+        "reverseHoloAvg1": 0.0,
+        "reverseHoloAvg7": 0.0,
+        "reverseHoloAvg30": 0.0
+      }
+    }
+  },
+  "base1-12": {
+    "id": "base1-12",
+    "name": "Ninetales",
+    "number": "12",
+    "hp": "80",
+    "rarity": "Rare Holo",
+    "setName": "Base",
+    "printedTotal": 102,
+    "images": {
+      "small": "https://images.pokemontcg.io/base1/12.png",
+      "large": "https://images.pokemontcg.io/base1/12_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base1-12",
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "holofoil": {
+          "low": 14.0,
+          "mid": 27.78,
+          "high": 354.92,
+          "market": 38.96,
+          "directLow": 97.98
+        }
+      }
+    },
+    "cardmarket": {
+      "url": "https://prices.pokemontcg.io/cardmarket/base1-12",
+      "updatedAt": "2026/07/01",
+      "prices": {
+        "averageSellPrice": 15.51,
+        "lowPrice": 1.0,
+        "trendPrice": 17.07,
+        "germanProLow": 0.0,
+        "suggestedPrice": 0.0,
+        "reverseHoloSell": 0.0,
+        "reverseHoloLow": 0.0,
+        "reverseHoloTrend": 19.81,
+        "lowPriceExPlus": 6.0,
+        "avg1": 5.04,
+        "avg7": 17.3,
+        "avg30": 15.58,
+        "reverseHoloAvg1": 11.14,
+        "reverseHoloAvg7": 11.53,
+        "reverseHoloAvg30": 12.92
+      }
+    }
+  },
+  "sv3pt5-193": {
+    "id": "sv3pt5-193",
+    "name": "Mew ex",
+    "number": "193",
+    "hp": "180",
+    "rarity": "Ultra Rare",
+    "setName": "151",
+    "printedTotal": 165,
+    "images": {
+      "small": "https://images.pokemontcg.io/sv3pt5/193.png",
+      "large": "https://images.pokemontcg.io/sv3pt5/193_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/sv3pt5-193",
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "holofoil": {
+          "low": 24.98,
+          "mid": 31.73,
+          "high": 361.1,
+          "market": 28.44,
+          "directLow": 35.54
+        }
+      }
+    },
+    "cardmarket": {
+      "url": "https://prices.pokemontcg.io/cardmarket/sv3pt5-193",
+      "updatedAt": "2025/11/18",
+      "prices": {
+        "averageSellPrice": 22.59,
+        "lowPrice": 17.15,
+        "trendPrice": 22.83,
+        "germanProLow": 0.0,
+        "suggestedPrice": 0.0,
+        "reverseHoloSell": 0.0,
+        "reverseHoloLow": 0.0,
+        "reverseHoloTrend": 0.0,
+        "lowPriceExPlus": 17.15,
+        "avg1": 19.0,
+        "avg7": 21.84,
+        "avg30": 22.34,
+        "reverseHoloAvg1": 0.0,
+        "reverseHoloAvg7": 0.0,
+        "reverseHoloAvg30": 0.0
+      }
+    }
+  },
+  "sv3pt5-9": {
+    "id": "sv3pt5-9",
+    "name": "Blastoise ex",
+    "number": "9",
+    "hp": "330",
+    "rarity": "Double Rare",
+    "setName": "151",
+    "printedTotal": 165,
+    "images": {
+      "small": "https://images.pokemontcg.io/sv3pt5/9.png",
+      "large": "https://images.pokemontcg.io/sv3pt5/9_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/sv3pt5-9",
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "holofoil": {
+          "low": 1.0,
+          "mid": 2.52,
+          "high": 55.55,
+          "market": 2.2,
+          "directLow": 2.79
+        }
+      }
+    },
+    "cardmarket": {
+      "url": "https://prices.pokemontcg.io/cardmarket/sv3pt5-9",
+      "updatedAt": "2026/07/01",
+      "prices": {
+        "averageSellPrice": 2.62,
+        "lowPrice": 0.9,
+        "trendPrice": 3.03,
+        "germanProLow": 0.0,
+        "suggestedPrice": 0.0,
+        "reverseHoloSell": 0.0,
+        "reverseHoloLow": 0.0,
+        "reverseHoloTrend": 0.0,
+        "lowPriceExPlus": 0.9,
+        "avg1": 3.62,
+        "avg7": 2.82,
+        "avg30": 2.61,
+        "reverseHoloAvg1": 0.0,
+        "reverseHoloAvg7": 0.0,
+        "reverseHoloAvg30": 0.0
+      }
+    }
+  },
+  "swsh7-217": {
+    "id": "swsh7-217",
+    "name": "Rayquaza VMAX",
+    "number": "217",
+    "hp": "320",
+    "rarity": "Rare Rainbow",
+    "setName": "Evolving Skies",
+    "printedTotal": 203,
+    "images": {
+      "small": "https://images.pokemontcg.io/swsh7/217.png",
+      "large": "https://images.pokemontcg.io/swsh7/217_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/swsh7-217",
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "holofoil": {
+          "low": 90.0,
+          "mid": 117.04,
+          "high": 1086.74,
+          "market": 108.38,
+          "directLow": 102.96
+        }
+      }
+    },
+    "cardmarket": {
+      "url": "https://prices.pokemontcg.io/cardmarket/swsh7-217",
+      "updatedAt": "2025/11/18",
+      "prices": {
+        "averageSellPrice": 42.47,
+        "lowPrice": 18.0,
+        "trendPrice": 43.85,
+        "germanProLow": 0.0,
+        "suggestedPrice": 0.0,
+        "reverseHoloSell": 0.0,
+        "reverseHoloLow": 0.0,
+        "reverseHoloTrend": 0.0,
+        "lowPriceExPlus": 29.95,
+        "avg1": 39.95,
+        "avg7": 42.19,
+        "avg30": 39.36,
+        "reverseHoloAvg1": 0.0,
+        "reverseHoloAvg7": 0.0,
+        "reverseHoloAvg30": 0.0
+      }
+    }
+  },
+  "base2-4": {
+    "id": "base2-4",
+    "name": "Jolteon",
+    "number": "4",
+    "hp": "70",
+    "rarity": "Rare Holo",
+    "setName": "Jungle",
+    "printedTotal": 64,
+    "images": {
+      "small": "https://images.pokemontcg.io/base2/4.png",
+      "large": "https://images.pokemontcg.io/base2/4_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base2-4",
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "1stEditionHolofoil": {
+          "low": 152.99,
+          "mid": 212.5,
+          "high": 1909.62,
+          "market": 272.28,
+          "directLow": null
+        },
+        "unlimitedHolofoil": {
+          "low": 57.27,
+          "mid": 97.0,
+          "high": 999.0,
+          "market": 107.42,
+          "directLow": 199.97
+        }
+      }
+    },
+    "cardmarket": {
+      "url": "https://prices.pokemontcg.io/cardmarket/base2-4",
+      "updatedAt": "2026/07/01",
+      "prices": {
+        "averageSellPrice": 42.86,
+        "lowPrice": 5.0,
+        "trendPrice": 41.29,
+        "germanProLow": 0.0,
+        "suggestedPrice": 0.0,
+        "reverseHoloSell": 0.0,
+        "reverseHoloLow": 0.0,
+        "reverseHoloTrend": 18.72,
+        "lowPriceExPlus": 37.5,
+        "avg1": 15.31,
+        "avg7": 42.54,
+        "avg30": 41.14,
+        "reverseHoloAvg1": 10.83,
+        "reverseHoloAvg7": 18.81,
+        "reverseHoloAvg30": 19.33
+      }
+    }
+  },
+  "base2-11": {
+    "id": "base2-11",
+    "name": "Snorlax",
+    "number": "11",
+    "hp": "90",
+    "rarity": "Rare Holo",
+    "setName": "Jungle",
+    "printedTotal": 64,
+    "images": {
+      "small": "https://images.pokemontcg.io/base2/11.png",
+      "large": "https://images.pokemontcg.io/base2/11_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base2-11",
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "1stEditionHolofoil": {
+          "low": 400.0,
+          "mid": 599.0,
+          "high": 599.99,
+          "market": 369.25,
+          "directLow": null
+        },
+        "unlimitedHolofoil": {
+          "low": 72.27,
+          "mid": 122.97,
+          "high": 697.41,
+          "market": 156.56,
+          "directLow": 108.41
+        }
+      }
+    },
+    "cardmarket": {
+      "url": "https://prices.pokemontcg.io/cardmarket/base2-11",
+      "updatedAt": "2026/07/01",
+      "prices": {
+        "averageSellPrice": 70.85,
+        "lowPrice": 9.0,
+        "trendPrice": 88.28,
+        "germanProLow": 0.0,
+        "suggestedPrice": 0.0,
+        "reverseHoloSell": 0.0,
+        "reverseHoloLow": 0.0,
+        "reverseHoloTrend": 15.66,
+        "lowPriceExPlus": 39.98,
+        "avg1": 16.0,
+        "avg7": 123.34,
+        "avg30": 71.69,
+        "reverseHoloAvg1": 21.37,
+        "reverseHoloAvg7": 18.39,
+        "reverseHoloAvg30": 17.72
+      }
+    }
+  },
+  "base2-12": {
+    "id": "base2-12",
+    "name": "Vaporeon",
+    "number": "12",
+    "hp": "80",
+    "rarity": "Rare Holo",
+    "setName": "Jungle",
+    "printedTotal": 64,
+    "images": {
+      "small": "https://images.pokemontcg.io/base2/12.png",
+      "large": "https://images.pokemontcg.io/base2/12_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base2-12",
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "1stEditionHolofoil": {
+          "low": 199.99,
+          "mid": 300.98,
+          "high": 1530.22,
+          "market": 155.49,
+          "directLow": null
+        },
+        "unlimitedHolofoil": {
+          "low": 18.0,
+          "mid": 30.66,
+          "high": 193.48,
+          "market": 53.74,
+          "directLow": 179.98
+        }
+      }
+    },
+    "cardmarket": {
+      "url": "https://prices.pokemontcg.io/cardmarket/base2-12",
+      "updatedAt": "2026/07/01",
+      "prices": {
+        "averageSellPrice": 17.88,
+        "lowPrice": 0.9,
+        "trendPrice": 18.25,
+        "germanProLow": 0.0,
+        "suggestedPrice": 0.0,
+        "reverseHoloSell": 0.0,
+        "reverseHoloLow": 0.0,
+        "reverseHoloTrend": 8.72,
+        "lowPriceExPlus": 8.0,
+        "avg1": 6.0,
+        "avg7": 17.62,
+        "avg30": 17.26,
+        "reverseHoloAvg1": 3.25,
+        "reverseHoloAvg7": 7.47,
+        "reverseHoloAvg30": 7.66
+      }
+    }
+  },
+  "base3-4": {
+    "id": "base3-4",
+    "name": "Dragonite",
+    "number": "4",
+    "hp": "100",
+    "rarity": "Rare Holo",
+    "setName": "Fossil",
+    "printedTotal": 62,
+    "images": {
+      "small": "https://images.pokemontcg.io/base3/4.png",
+      "large": "https://images.pokemontcg.io/base3/4_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base3-4",
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "1stEditionHolofoil": {
+          "low": 418.95,
+          "mid": 549.99,
+          "high": 999.99,
+          "market": 514.87,
+          "directLow": null
+        },
+        "unlimitedHolofoil": {
+          "low": 107.23,
+          "mid": 180.66,
+          "high": 973.22,
+          "market": 191.21,
+          "directLow": null
+        }
+      }
+    },
+    "cardmarket": {
+      "url": "https://prices.pokemontcg.io/cardmarket/base3-4",
+      "updatedAt": "2026/07/01",
+      "prices": {
+        "averageSellPrice": 115.58,
+        "lowPrice": 20.0,
+        "trendPrice": 110.31,
+        "germanProLow": 0.0,
+        "suggestedPrice": 0.0,
+        "reverseHoloSell": 0.0,
+        "reverseHoloLow": 0.0,
+        "reverseHoloTrend": 40.43,
+        "lowPriceExPlus": 95.0,
+        "avg1": 99.98,
+        "avg7": 109.15,
+        "avg30": 117.03,
+        "reverseHoloAvg1": 81.66,
+        "reverseHoloAvg7": 48.96,
+        "reverseHoloAvg30": 48.56
+      }
+    }
+  },
+  "base3-10": {
+    "id": "base3-10",
+    "name": "Lapras",
+    "number": "10",
+    "hp": "80",
+    "rarity": "Rare Holo",
+    "setName": "Fossil",
+    "printedTotal": 62,
+    "images": {
+      "small": "https://images.pokemontcg.io/base3/10.png",
+      "large": "https://images.pokemontcg.io/base3/10_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base3-10",
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "1stEditionHolofoil": {
+          "low": 113.0,
+          "mid": 225.55,
+          "high": 9999.0,
+          "market": 221.35,
+          "directLow": null
+        },
+        "unlimitedHolofoil": {
+          "low": 12.0,
+          "mid": 18.0,
+          "high": 192.23,
+          "market": 37.97,
+          "directLow": 191.94
+        }
+      }
+    },
+    "cardmarket": {
+      "url": "https://prices.pokemontcg.io/cardmarket/base3-10",
+      "updatedAt": "2026/07/01",
+      "prices": {
+        "averageSellPrice": 12.97,
+        "lowPrice": 1.0,
+        "trendPrice": 10.39,
+        "germanProLow": 0.0,
+        "suggestedPrice": 0.0,
+        "reverseHoloSell": 0.0,
+        "reverseHoloLow": 0.0,
+        "reverseHoloTrend": 34.18,
+        "lowPriceExPlus": 10.0,
+        "avg1": 10.25,
+        "avg7": 9.64,
+        "avg30": 12.08,
+        "reverseHoloAvg1": 48.33,
+        "reverseHoloAvg7": 23.69,
+        "reverseHoloAvg30": 13.88
+      }
+    }
+  },
+  "base3-2": {
+    "id": "base3-2",
+    "name": "Articuno",
+    "number": "2",
+    "hp": "70",
+    "rarity": "Rare Holo",
+    "setName": "Fossil",
+    "printedTotal": 62,
+    "images": {
+      "small": "https://images.pokemontcg.io/base3/2.png",
+      "large": "https://images.pokemontcg.io/base3/2_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base3-2",
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "1stEditionHolofoil": {
+          "low": 145.15,
+          "mid": 199.99,
+          "high": 1949.72,
+          "market": 200.81,
+          "directLow": null
+        },
+        "unlimitedHolofoil": {
+          "low": 36.2,
+          "mid": 69.96,
+          "high": 305.67,
+          "market": 72.64,
+          "directLow": 89.98
+        }
+      }
+    },
+    "cardmarket": {
+      "url": "https://prices.pokemontcg.io/cardmarket/base3-2",
+      "updatedAt": "2026/07/01",
+      "prices": {
+        "averageSellPrice": 59.72,
+        "lowPrice": 8.0,
+        "trendPrice": 67.05,
+        "germanProLow": 0.0,
+        "suggestedPrice": 0.0,
+        "reverseHoloSell": 0.0,
+        "reverseHoloLow": 0.0,
+        "reverseHoloTrend": 24.47,
+        "lowPriceExPlus": 34.0,
+        "avg1": 41.5,
+        "avg7": 82.08,
+        "avg30": 61.6,
+        "reverseHoloAvg1": 20.0,
+        "reverseHoloAvg7": 28.45,
+        "reverseHoloAvg30": 25.68
+      }
+    }
+  },
+  "base3-12": {
+    "id": "base3-12",
+    "name": "Moltres",
+    "number": "12",
+    "hp": "70",
+    "rarity": "Rare Holo",
+    "setName": "Fossil",
+    "printedTotal": 62,
+    "images": {
+      "small": "https://images.pokemontcg.io/base3/12.png",
+      "large": "https://images.pokemontcg.io/base3/12_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base3-12",
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "1stEditionHolofoil": {
+          "low": 146.99,
+          "mid": 187.51,
+          "high": 1572.42,
+          "market": 196.62,
+          "directLow": null
+        },
+        "unlimitedHolofoil": {
+          "low": 39.38,
+          "mid": 51.96,
+          "high": 424.7,
+          "market": 70.46,
+          "directLow": 42.3
+        }
+      }
+    },
+    "cardmarket": {
+      "url": "https://prices.pokemontcg.io/cardmarket/base3-12",
+      "updatedAt": "2026/07/01",
+      "prices": {
+        "averageSellPrice": 61.9,
+        "lowPrice": 6.0,
+        "trendPrice": 46.12,
+        "germanProLow": 0.0,
+        "suggestedPrice": 0.0,
+        "reverseHoloSell": 0.0,
+        "reverseHoloLow": 0.0,
+        "reverseHoloTrend": 29.41,
+        "lowPriceExPlus": 39.0,
+        "avg1": 40.0,
+        "avg7": 51.78,
+        "avg30": 59.35,
+        "reverseHoloAvg1": 67.5,
+        "reverseHoloAvg7": 34.59,
+        "reverseHoloAvg30": 27.88
+      }
+    }
+  },
+  "base3-15": {
+    "id": "base3-15",
+    "name": "Zapdos",
+    "number": "15",
+    "hp": "80",
+    "rarity": "Rare Holo",
+    "setName": "Fossil",
+    "printedTotal": 62,
+    "images": {
+      "small": "https://images.pokemontcg.io/base3/15.png",
+      "large": "https://images.pokemontcg.io/base3/15_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base3-15",
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "1stEditionHolofoil": {
+          "low": 100.0,
+          "mid": 179.99,
+          "high": 1340.82,
+          "market": 198.67,
+          "directLow": null
+        },
+        "unlimitedHolofoil": {
+          "low": 18.39,
+          "mid": 33.3,
+          "high": 403.77,
+          "market": 38.69,
+          "directLow": null
+        }
+      }
+    },
+    "cardmarket": {
+      "url": "https://prices.pokemontcg.io/cardmarket/base3-15",
+      "updatedAt": "2026/07/01",
+      "prices": {
+        "averageSellPrice": 35.7,
+        "lowPrice": 3.9,
+        "trendPrice": 28.61,
+        "germanProLow": 0.0,
+        "suggestedPrice": 0.0,
+        "reverseHoloSell": 0.0,
+        "reverseHoloLow": 0.0,
+        "reverseHoloTrend": 15.29,
+        "lowPriceExPlus": 23.99,
+        "avg1": 14.99,
+        "avg7": 26.21,
+        "avg30": 32.59,
+        "reverseHoloAvg1": 27.48,
+        "reverseHoloAvg7": 19.27,
+        "reverseHoloAvg30": 17.45
+      }
+    }
+  },
+  "sv3pt5-200": {
+    "id": "sv3pt5-200",
+    "name": "Blastoise ex",
+    "number": "200",
+    "hp": "330",
+    "rarity": "Special Illustration Rare",
+    "setName": "151",
+    "printedTotal": 165,
+    "images": {
+      "small": "https://images.pokemontcg.io/sv3pt5/200.png",
+      "large": "https://images.pokemontcg.io/sv3pt5/200_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/sv3pt5-200",
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "holofoil": {
+          "low": 99.98,
+          "mid": 131.71,
+          "high": 20000.0,
+          "market": 112.6,
+          "directLow": null
+        }
+      }
+    },
+    "cardmarket": {
+      "url": "https://prices.pokemontcg.io/cardmarket/sv3pt5-200",
+      "updatedAt": "2025/11/18",
+      "prices": {
+        "averageSellPrice": 87.61,
+        "lowPrice": 58.0,
+        "trendPrice": 79.37,
+        "germanProLow": 0.0,
+        "suggestedPrice": 0.0,
+        "reverseHoloSell": 0.0,
+        "reverseHoloLow": 0.0,
+        "reverseHoloTrend": 0.0,
+        "lowPriceExPlus": 58.0,
+        "avg1": 79.0,
+        "avg7": 88.24,
+        "avg30": 88.38,
+        "reverseHoloAvg1": 0.0,
+        "reverseHoloAvg7": 0.0,
+        "reverseHoloAvg30": 0.0
+      }
+    }
+  },
+  "sv3pt5-198": {
+    "id": "sv3pt5-198",
+    "name": "Venusaur ex",
+    "number": "198",
+    "hp": "340",
+    "rarity": "Special Illustration Rare",
+    "setName": "151",
+    "printedTotal": 165,
+    "images": {
+      "small": "https://images.pokemontcg.io/sv3pt5/198.png",
+      "large": "https://images.pokemontcg.io/sv3pt5/198_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/sv3pt5-198",
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "holofoil": {
+          "low": 77.16,
+          "mid": 105.28,
+          "high": 1236.72,
+          "market": 92.52,
+          "directLow": 92.71
+        }
+      }
+    },
+    "cardmarket": {
+      "url": "https://prices.pokemontcg.io/cardmarket/sv3pt5-198",
+      "updatedAt": "2025/11/18",
+      "prices": {
+        "averageSellPrice": 90.43,
+        "lowPrice": 65.0,
+        "trendPrice": 79.88,
+        "germanProLow": 0.0,
+        "suggestedPrice": 0.0,
+        "reverseHoloSell": 0.0,
+        "reverseHoloLow": 0.0,
+        "reverseHoloTrend": 0.0,
+        "lowPriceExPlus": 65.0,
+        "avg1": 71.0,
+        "avg7": 96.78,
+        "avg30": 92.7,
+        "reverseHoloAvg1": 0.0,
+        "reverseHoloAvg7": 0.0,
+        "reverseHoloAvg30": 0.0
+      }
+    }
+  },
+  "sv3pt5-151": {
+    "id": "sv3pt5-151",
+    "name": "Mew ex",
+    "number": "151",
+    "hp": "180",
+    "rarity": "Double Rare",
+    "setName": "151",
+    "printedTotal": 165,
+    "images": {
+      "small": "https://images.pokemontcg.io/sv3pt5/151.png",
+      "large": "https://images.pokemontcg.io/sv3pt5/151_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/sv3pt5-151",
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "holofoil": {
+          "low": 4.44,
+          "mid": 8.05,
+          "high": 115.15,
+          "market": 6.53,
+          "directLow": 6.43
+        }
+      }
+    },
+    "cardmarket": {
+      "url": "https://prices.pokemontcg.io/cardmarket/sv3pt5-151",
+      "updatedAt": "2025/11/18",
+      "prices": {
+        "averageSellPrice": 9.54,
+        "lowPrice": 6.5,
+        "trendPrice": 9.66,
+        "germanProLow": 0.0,
+        "suggestedPrice": 0.0,
+        "reverseHoloSell": 0.0,
+        "reverseHoloLow": 0.0,
+        "reverseHoloTrend": 0.0,
+        "lowPriceExPlus": 6.5,
+        "avg1": 10.04,
+        "avg7": 8.5,
+        "avg30": 9.38,
+        "reverseHoloAvg1": 0.0,
+        "reverseHoloAvg7": 0.0,
+        "reverseHoloAvg30": 0.0
+      }
+    }
+  },
+  "sv3pt5-3": {
+    "id": "sv3pt5-3",
+    "name": "Venusaur ex",
+    "number": "3",
+    "hp": "340",
+    "rarity": "Double Rare",
+    "setName": "151",
+    "printedTotal": 165,
+    "images": {
+      "small": "https://images.pokemontcg.io/sv3pt5/3.png",
+      "large": "https://images.pokemontcg.io/sv3pt5/3_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/sv3pt5-3",
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "holofoil": {
+          "low": 0.09,
+          "mid": 1.35,
+          "high": 16.74,
+          "market": 1.25,
+          "directLow": 1.35
+        }
+      }
+    },
+    "cardmarket": {
+      "url": "https://prices.pokemontcg.io/cardmarket/sv3pt5-3",
+      "updatedAt": "2026/07/01",
+      "prices": {
+        "averageSellPrice": 2.25,
+        "lowPrice": 0.7,
+        "trendPrice": 2.54,
+        "germanProLow": 0.0,
+        "suggestedPrice": 0.0,
+        "reverseHoloSell": 0.0,
+        "reverseHoloLow": 0.0,
+        "reverseHoloTrend": 0.0,
+        "lowPriceExPlus": 0.7,
+        "avg1": 3.9,
+        "avg7": 2.54,
+        "avg30": 2.23,
+        "reverseHoloAvg1": 0.0,
+        "reverseHoloAvg7": 0.0,
+        "reverseHoloAvg30": 0.0
+      }
+    }
+  },
+  "sv3pt5-184": {
+    "id": "sv3pt5-184",
+    "name": "Blastoise ex",
+    "number": "184",
+    "hp": "330",
+    "rarity": "Ultra Rare",
+    "setName": "151",
+    "printedTotal": 165,
+    "images": {
+      "small": "https://images.pokemontcg.io/sv3pt5/184.png",
+      "large": "https://images.pokemontcg.io/sv3pt5/184_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/sv3pt5-184",
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "holofoil": {
+          "low": 16.43,
+          "mid": 21.0,
+          "high": 1000.0,
+          "market": 19.93,
+          "directLow": 23.75
+        }
+      }
+    },
+    "cardmarket": {
+      "url": "https://prices.pokemontcg.io/cardmarket/sv3pt5-184",
+      "updatedAt": "2025/11/18",
+      "prices": {
+        "averageSellPrice": 19.56,
+        "lowPrice": 13.99,
+        "trendPrice": 17.52,
+        "germanProLow": 0.0,
+        "suggestedPrice": 0.0,
+        "reverseHoloSell": 0.0,
+        "reverseHoloLow": 0.0,
+        "reverseHoloTrend": 0.0,
+        "lowPriceExPlus": 14.65,
+        "avg1": 18.49,
+        "avg7": 17.45,
+        "avg30": 18.82,
+        "reverseHoloAvg1": 0.0,
+        "reverseHoloAvg7": 0.0,
+        "reverseHoloAvg30": 0.0
+      }
+    }
+  },
+  "sv3pt5-205": {
+    "id": "sv3pt5-205",
+    "name": "Mew ex",
+    "number": "205",
+    "hp": "180",
+    "rarity": "Hyper Rare",
+    "setName": "151",
+    "printedTotal": 165,
+    "images": {
+      "small": "https://images.pokemontcg.io/sv3pt5/205.png",
+      "large": "https://images.pokemontcg.io/sv3pt5/205_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/sv3pt5-205",
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "holofoil": {
+          "low": 18.53,
+          "mid": 28.16,
+          "high": 289.56,
+          "market": 25.04,
+          "directLow": 30.26
+        }
+      }
+    },
+    "cardmarket": {
+      "url": "https://prices.pokemontcg.io/cardmarket/sv3pt5-205",
+      "updatedAt": "2025/11/18",
+      "prices": {
+        "averageSellPrice": 16.82,
+        "lowPrice": 8.95,
+        "trendPrice": 16.63,
+        "germanProLow": 0.0,
+        "suggestedPrice": 0.0,
+        "reverseHoloSell": 0.0,
+        "reverseHoloLow": 0.0,
+        "reverseHoloTrend": 0.0,
+        "lowPriceExPlus": 8.95,
+        "avg1": 17.85,
+        "avg7": 16.19,
+        "avg30": 16.88,
+        "reverseHoloAvg1": 0.0,
+        "reverseHoloAvg7": 0.0,
+        "reverseHoloAvg30": 0.0
+      }
+    }
+  },
+  "swsh7-212": {
+    "id": "swsh7-212",
+    "name": "Sylveon VMAX",
+    "number": "212",
+    "hp": "310",
+    "rarity": "Rare Rainbow",
+    "setName": "Evolving Skies",
+    "printedTotal": 203,
+    "images": {
+      "small": "https://images.pokemontcg.io/swsh7/212.png",
+      "large": "https://images.pokemontcg.io/swsh7/212_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/swsh7-212",
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "holofoil": {
+          "low": 283.69,
+          "mid": 388.83,
+          "high": 4249.73,
+          "market": 384.06,
+          "directLow": 386.24
+        }
+      }
+    },
+    "cardmarket": {
+      "url": "https://prices.pokemontcg.io/cardmarket/swsh7-212",
+      "updatedAt": "2025/11/18",
+      "prices": {
+        "averageSellPrice": 266.43,
+        "lowPrice": 59.0,
+        "trendPrice": 262.46,
+        "germanProLow": 0.0,
+        "suggestedPrice": 0.0,
+        "reverseHoloSell": 0.0,
+        "reverseHoloLow": 0.0,
+        "reverseHoloTrend": 0.0,
+        "lowPriceExPlus": 199.5,
+        "avg1": 239.5,
+        "avg7": 262.69,
+        "avg30": 278.3,
+        "reverseHoloAvg1": 0.0,
+        "reverseHoloAvg7": 0.0,
+        "reverseHoloAvg30": 0.0
+      }
+    }
+  },
+  "swsh7-214": {
+    "id": "swsh7-214",
+    "name": "Umbreon VMAX",
+    "number": "214",
+    "hp": "310",
+    "rarity": "Rare Rainbow",
+    "setName": "Evolving Skies",
+    "printedTotal": 203,
+    "images": {
+      "small": "https://images.pokemontcg.io/swsh7/214.png",
+      "large": "https://images.pokemontcg.io/swsh7/214_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/swsh7-214",
+      "updatedAt": "2026/10/15",
+      "prices": {
+        "holofoil": {
+          "low": 69.99,
+          "mid": 85.03,
+          "high": 171.88,
+          "market": 83.83,
+          "directLow": 84.98
+        }
+      }
+    },
+    "cardmarket": {
+      "url": "https://prices.pokemontcg.io/cardmarket/swsh7-214",
+      "updatedAt": "2025/11/18",
+      "prices": {
+        "averageSellPrice": 63.98,
+        "lowPrice": 35.0,
+        "trendPrice": 66.63,
+        "germanProLow": 0.0,
+        "suggestedPrice": 0.0,
+        "reverseHoloSell": 0.0,
+        "reverseHoloLow": 0.0,
+        "reverseHoloTrend": 0.0,
+        "lowPriceExPlus": 35.98,
+        "avg1": 52.48,
+        "avg7": 64.14,
+        "avg30": 56.52,
+        "reverseHoloAvg1": 0.0,
+        "reverseHoloAvg7": 0.0,
+        "reverseHoloAvg30": 0.0
+      }
+    }
+  },
+  "base1-3": {
+    "id": "base1-3",
+    "name": "Chansey",
+    "number": "3",
+    "hp": "120",
+    "rarity": "Rare Holo",
+    "setName": "Base",
+    "printedTotal": 102,
+    "images": {
+      "small": "https://images.pokemontcg.io/base1/3.png",
+      "large": "https://images.pokemontcg.io/base1/3_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base1-3",
+      "updatedAt": "2026-12-27T04:53:49.429Z",
+      "prices": {
+        "holofoil": {
+          "low": 23.29,
+          "mid": 34.99,
+          "high": 255.73,
+          "market": 44.78,
+          "directLow": 78.99
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-27T04:53:49.041Z",
+      "prices": {
+        "averageSellPrice": 31.13,
+        "lowPrice": 3.99,
+        "trendPrice": 20.13,
+        "avg1": 19.96,
+        "avg7": 24.83,
+        "avg30": 32.65
+      }
+    }
+  },
+  "base1-6": {
+    "id": "base1-6",
+    "name": "Gyarados",
+    "number": "6",
+    "hp": "100",
+    "rarity": "Rare Holo",
+    "setName": "Base",
+    "printedTotal": 102,
+    "images": {
+      "small": "https://images.pokemontcg.io/base1/6.png",
+      "large": "https://images.pokemontcg.io/base1/6_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base1-6",
+      "updatedAt": "2026-12-26T14:33:54.700Z",
+      "prices": {
+        "holofoil": {
+          "low": 21,
+          "mid": 47.89,
+          "high": 171.47,
+          "market": 53.03,
+          "directLow": 132.56
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-26T14:33:54.123Z",
+      "prices": {
+        "averageSellPrice": 20.05,
+        "lowPrice": 1.74,
+        "trendPrice": 18.68,
+        "avg1": 10.66,
+        "avg7": 20.19,
+        "avg30": 20.91
+      }
+    }
+  },
+  "base1-14": {
+    "id": "base1-14",
+    "name": "Raichu",
+    "number": "14",
+    "hp": "80",
+    "rarity": "Rare Holo",
+    "setName": "Base",
+    "printedTotal": 102,
+    "images": {
+      "small": "https://images.pokemontcg.io/base1/14.png",
+      "large": "https://images.pokemontcg.io/base1/14_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base1-14",
+      "updatedAt": "2026-12-27T04:53:49.429Z",
+      "prices": {
+        "holofoil": {
+          "low": 41,
+          "mid": 48.5,
+          "high": 387.49,
+          "market": 72.13,
+          "directLow": 99.99
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-27T04:53:49.035Z",
+      "prices": {
+        "averageSellPrice": 42.18,
+        "lowPrice": 4,
+        "trendPrice": 48.12,
+        "avg1": 59.97,
+        "avg7": 37.23,
+        "avg30": 42.37
+      }
+    }
+  },
+  "base1-16": {
+    "id": "base1-16",
+    "name": "Zapdos",
+    "number": "16",
+    "hp": "90",
+    "rarity": "Rare Holo",
+    "setName": "Base",
+    "printedTotal": 102,
+    "images": {
+      "small": "https://images.pokemontcg.io/base1/16.png",
+      "large": "https://images.pokemontcg.io/base1/16_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base1-16",
+      "updatedAt": "2026-12-27T04:53:49.429Z",
+      "prices": {
+        "holofoil": {
+          "low": 30,
+          "mid": 43.34,
+          "high": 119.99,
+          "market": 55.77,
+          "directLow": 89.99
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-27T04:53:49.032Z",
+      "prices": {
+        "averageSellPrice": 37.84,
+        "lowPrice": 4,
+        "trendPrice": 40.9,
+        "avg1": 70,
+        "avg7": 42.47,
+        "avg30": 38.87
+      }
+    }
+  },
+  "base2-1": {
+    "id": "base2-1",
+    "name": "Clefable",
+    "number": "1",
+    "hp": "70",
+    "rarity": "Rare Holo",
+    "setName": "Jungle",
+    "printedTotal": 64,
+    "images": {
+      "small": "https://images.pokemontcg.io/base2/1.png",
+      "large": "https://images.pokemontcg.io/base2/1_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base2-1",
+      "updatedAt": "2026-12-27T04:53:49.523Z",
+      "prices": {
+        "1stEditionHolofoil": {
+          "low": 82,
+          "mid": 148.75,
+          "high": 1042.1,
+          "market": 152.66,
+          "directLow": null
+        },
+        "unlimitedHolofoil": {
+          "low": 17,
+          "mid": 27.39,
+          "high": 192.34,
+          "market": 39.97,
+          "directLow": null
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-27T04:53:49.041Z",
+      "prices": {
+        "averageSellPrice": 24.62,
+        "lowPrice": 4,
+        "trendPrice": 20.03,
+        "avg1": 24,
+        "avg7": 22.71,
+        "avg30": 24.82
+      }
+    }
+  },
+  "base2-5": {
+    "id": "base2-5",
+    "name": "Kangaskhan",
+    "number": "5",
+    "hp": "90",
+    "rarity": "Rare Holo",
+    "setName": "Jungle",
+    "printedTotal": 64,
+    "images": {
+      "small": "https://images.pokemontcg.io/base2/5.png",
+      "large": "https://images.pokemontcg.io/base2/5_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base2-5",
+      "updatedAt": "2026-12-26T14:33:54.788Z",
+      "prices": {
+        "1stEditionHolofoil": {
+          "low": 55.99,
+          "mid": 65.2,
+          "high": 795.14,
+          "market": 85.25,
+          "directLow": null
+        },
+        "unlimitedHolofoil": {
+          "low": 7.99,
+          "mid": 14.97,
+          "high": 140.6,
+          "market": 20.19,
+          "directLow": 89.87
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-26T14:33:54.414Z",
+      "prices": {
+        "averageSellPrice": 8.98,
+        "lowPrice": 0.5,
+        "trendPrice": 7.59,
+        "avg1": 3.93,
+        "avg7": 7.38,
+        "avg30": 8.65
+      }
+    }
+  },
+  "base2-6": {
+    "id": "base2-6",
+    "name": "Mr. Mime",
+    "number": "6",
+    "hp": "40",
+    "rarity": "Rare Holo",
+    "setName": "Jungle",
+    "printedTotal": 64,
+    "images": {
+      "small": "https://images.pokemontcg.io/base2/6.png",
+      "large": "https://images.pokemontcg.io/base2/6_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base2-6",
+      "updatedAt": "2026-12-27T04:53:49.523Z",
+      "prices": {
+        "1stEditionHolofoil": {
+          "low": 74.99,
+          "mid": 180.92,
+          "high": 853.55,
+          "market": 156.35,
+          "directLow": 499
+        },
+        "unlimitedHolofoil": {
+          "low": 20,
+          "mid": 33.47,
+          "high": 284.09,
+          "market": 40.48,
+          "directLow": 49.9
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-27T04:53:49.020Z",
+      "prices": {
+        "averageSellPrice": 20.25,
+        "lowPrice": 5.79,
+        "trendPrice": 19.17,
+        "avg1": 12,
+        "avg7": 19.89,
+        "avg30": 21.01
+      }
+    }
+  },
+  "base2-7": {
+    "id": "base2-7",
+    "name": "Nidoqueen",
+    "number": "7",
+    "hp": "90",
+    "rarity": "Rare Holo",
+    "setName": "Jungle",
+    "printedTotal": 64,
+    "images": {
+      "small": "https://images.pokemontcg.io/base2/7.png",
+      "large": "https://images.pokemontcg.io/base2/7_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base2-7",
+      "updatedAt": "2026-12-27T04:53:49.523Z",
+      "prices": {
+        "1stEditionHolofoil": {
+          "low": 70,
+          "mid": 116.84,
+          "high": 986.67,
+          "market": 111.59,
+          "directLow": null
+        },
+        "unlimitedHolofoil": {
+          "low": 20.89,
+          "mid": 37.9,
+          "high": 403.76,
+          "market": 39.62,
+          "directLow": 79.99
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-27T04:53:49.016Z",
+      "prices": {
+        "averageSellPrice": 26.92,
+        "lowPrice": 4.5,
+        "trendPrice": 22.23,
+        "avg1": 14.95,
+        "avg7": 18.31,
+        "avg30": 26.92
+      }
+    }
+  },
+  "base2-9": {
+    "id": "base2-9",
+    "name": "Pinsir",
+    "number": "9",
+    "hp": "60",
+    "rarity": "Rare Holo",
+    "setName": "Jungle",
+    "printedTotal": 64,
+    "images": {
+      "small": "https://images.pokemontcg.io/base2/9.png",
+      "large": "https://images.pokemontcg.io/base2/9_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base2-9",
+      "updatedAt": "2026-12-27T04:53:49.523Z",
+      "prices": {
+        "1stEditionHolofoil": {
+          "low": 68,
+          "mid": 100,
+          "high": 1036.52,
+          "market": 91.86,
+          "directLow": null
+        },
+        "unlimitedHolofoil": {
+          "low": 17,
+          "mid": 34,
+          "high": 500,
+          "market": 37.76,
+          "directLow": 45.81
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-27T04:53:49.022Z",
+      "prices": {
+        "averageSellPrice": 27.77,
+        "lowPrice": 3.77,
+        "trendPrice": 22.9,
+        "avg1": 13.5,
+        "avg7": 30.85,
+        "avg30": 28.44
+      }
+    }
+  },
+  "base2-10": {
+    "id": "base2-10",
+    "name": "Scyther",
+    "number": "10",
+    "hp": "70",
+    "rarity": "Rare Holo",
+    "setName": "Jungle",
+    "printedTotal": 64,
+    "images": {
+      "small": "https://images.pokemontcg.io/base2/10.png",
+      "large": "https://images.pokemontcg.io/base2/10_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base2-10",
+      "updatedAt": "2026-12-27T04:53:49.523Z",
+      "prices": {
+        "1stEditionHolofoil": {
+          "low": 111.88,
+          "mid": 183.77,
+          "high": 1484.97,
+          "market": 204.19,
+          "directLow": null
+        },
+        "unlimitedHolofoil": {
+          "low": 32,
+          "mid": 53.7,
+          "high": 9999,
+          "market": 57.18,
+          "directLow": 69.97
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-27T04:53:49.035Z",
+      "prices": {
+        "averageSellPrice": 36.41,
+        "lowPrice": 5,
+        "trendPrice": 53.32,
+        "avg1": 46.5,
+        "avg7": 39.38,
+        "avg30": 35.26
+      }
+    }
+  },
+  "base2-13": {
+    "id": "base2-13",
+    "name": "Venomoth",
+    "number": "13",
+    "hp": "70",
+    "rarity": "Rare Holo",
+    "setName": "Jungle",
+    "printedTotal": 64,
+    "images": {
+      "small": "https://images.pokemontcg.io/base2/13.png",
+      "large": "https://images.pokemontcg.io/base2/13_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base2-13",
+      "updatedAt": "2026-12-27T04:53:49.523Z",
+      "prices": {
+        "1stEditionHolofoil": {
+          "low": 52.35,
+          "mid": 96.54,
+          "high": 895.94,
+          "market": 88.19,
+          "directLow": null
+        },
+        "unlimitedHolofoil": {
+          "low": 16.72,
+          "mid": 30.95,
+          "high": 262.44,
+          "market": 33.78,
+          "directLow": null
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-27T04:53:49.032Z",
+      "prices": {
+        "averageSellPrice": 19.96,
+        "lowPrice": 4,
+        "trendPrice": 23.4,
+        "avg1": 28.67,
+        "avg7": 20.34,
+        "avg30": 20.15
+      }
+    }
+  },
+  "base2-16": {
+    "id": "base2-16",
+    "name": "Wigglytuff",
+    "number": "16",
+    "hp": "80",
+    "rarity": "Rare Holo",
+    "setName": "Jungle",
+    "printedTotal": 64,
+    "images": {
+      "small": "https://images.pokemontcg.io/base2/16.png",
+      "large": "https://images.pokemontcg.io/base2/16_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base2-16",
+      "updatedAt": "2026-12-26T14:33:54.788Z",
+      "prices": {
+        "1stEditionHolofoil": {
+          "low": 67.43,
+          "mid": 72.5,
+          "high": 691.36,
+          "market": 109.63,
+          "directLow": null
+        },
+        "unlimitedHolofoil": {
+          "low": 25.33,
+          "mid": 37.4,
+          "high": 599.99,
+          "market": 39.31,
+          "directLow": null
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-26T14:33:54.414Z",
+      "prices": {
+        "averageSellPrice": 31.62,
+        "lowPrice": 4,
+        "trendPrice": 27.1,
+        "avg1": 18,
+        "avg7": 19.94,
+        "avg30": 30.94
+      }
+    }
+  },
+  "base3-1": {
+    "id": "base3-1",
+    "name": "Aerodactyl",
+    "number": "1",
+    "hp": "60",
+    "rarity": "Rare Holo",
+    "setName": "Fossil",
+    "printedTotal": 62,
+    "images": {
+      "small": "https://images.pokemontcg.io/base3/1.png",
+      "large": "https://images.pokemontcg.io/base3/1_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base3-1",
+      "updatedAt": "2026-12-27T04:53:49.623Z",
+      "prices": {
+        "1stEditionHolofoil": {
+          "low": 71.59,
+          "mid": 99.99,
+          "high": 946.79,
+          "market": 98.39,
+          "directLow": null
+        },
+        "unlimitedHolofoil": {
+          "low": 25,
+          "mid": 33.68,
+          "high": 397.5,
+          "market": 36.2,
+          "directLow": 41
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-27T04:53:49.005Z",
+      "prices": {
+        "averageSellPrice": 47.05,
+        "lowPrice": 6.9,
+        "trendPrice": 36.25,
+        "avg1": 50,
+        "avg7": 36.39,
+        "avg30": 47.94
+      }
+    }
+  },
+  "base3-6": {
+    "id": "base3-6",
+    "name": "Haunter",
+    "number": "6",
+    "hp": "50",
+    "rarity": "Rare Holo",
+    "setName": "Fossil",
+    "printedTotal": 62,
+    "images": {
+      "small": "https://images.pokemontcg.io/base3/6.png",
+      "large": "https://images.pokemontcg.io/base3/6_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base3-6",
+      "updatedAt": "2026-12-26T14:33:54.885Z",
+      "prices": {
+        "1stEditionHolofoil": {
+          "low": 100,
+          "mid": 174.49,
+          "high": 9999,
+          "market": 187.75,
+          "directLow": null
+        },
+        "unlimitedHolofoil": {
+          "low": 25.5,
+          "mid": 42.37,
+          "high": 1499.99,
+          "market": 53.19,
+          "directLow": 149.94
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-26T14:33:54.257Z",
+      "prices": {
+        "averageSellPrice": 36.19,
+        "lowPrice": 6,
+        "trendPrice": 28.64,
+        "avg1": 27.15,
+        "avg7": 33.04,
+        "avg30": 34.9
+      }
+    }
+  },
+  "base3-14": {
+    "id": "base3-14",
+    "name": "Raichu",
+    "number": "14",
+    "hp": "90",
+    "rarity": "Rare Holo",
+    "setName": "Fossil",
+    "printedTotal": 62,
+    "images": {
+      "small": "https://images.pokemontcg.io/base3/14.png",
+      "large": "https://images.pokemontcg.io/base3/14_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base3-14",
+      "updatedAt": "2026-12-27T04:53:49.623Z",
+      "prices": {
+        "1stEditionHolofoil": {
+          "low": 104.89,
+          "mid": 215.65,
+          "high": 350,
+          "market": 239.33,
+          "directLow": null
+        },
+        "unlimitedHolofoil": {
+          "low": 29.59,
+          "mid": 47.49,
+          "high": 236.6,
+          "market": 59.03,
+          "directLow": 197.71
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-27T04:53:49.005Z",
+      "prices": {
+        "averageSellPrice": 37.26,
+        "lowPrice": 8,
+        "trendPrice": 41.14,
+        "avg1": 21.74,
+        "avg7": 45.08,
+        "avg30": 37.57
+      }
+    }
+  },
+  "sv3pt5-182": {
+    "id": "sv3pt5-182",
+    "name": "Venusaur ex",
+    "number": "182",
+    "hp": "340",
+    "rarity": "Ultra Rare",
+    "setName": "151",
+    "printedTotal": 165,
+    "images": {
+      "small": "https://images.pokemontcg.io/sv3pt5/182.png",
+      "large": "https://images.pokemontcg.io/sv3pt5/182_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/sv3pt5-182",
+      "updatedAt": "2026-12-27T04:54:05.026Z",
+      "prices": {
+        "holofoil": {
+          "low": 7.57,
+          "mid": 13.65,
+          "high": 142.49,
+          "market": 12.73,
+          "directLow": 18.58
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-27T04:53:49.032Z",
+      "prices": {
+        "averageSellPrice": 17.7,
+        "lowPrice": 14.62,
+        "trendPrice": 20.45,
+        "avg1": 19.38,
+        "avg7": 17.27,
+        "avg30": 17.68
+      }
+    }
+  },
+  "sv3pt5-201": {
+    "id": "sv3pt5-201",
+    "name": "Alakazam ex",
+    "number": "201",
+    "hp": "310",
+    "rarity": "Special Illustration Rare",
+    "setName": "151",
+    "printedTotal": 165,
+    "images": {
+      "small": "https://images.pokemontcg.io/sv3pt5/201.png",
+      "large": "https://images.pokemontcg.io/sv3pt5/201_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/sv3pt5-201",
+      "updatedAt": "2026-12-26T14:34:09.857Z",
+      "prices": {
+        "holofoil": {
+          "low": 43.21,
+          "mid": 60.99,
+          "high": 694.29,
+          "market": 53.67,
+          "directLow": 65.24
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-26T14:33:54.123Z",
+      "prices": {
+        "averageSellPrice": 65.71,
+        "lowPrice": 35,
+        "trendPrice": 67.96,
+        "avg1": 69.95,
+        "avg7": 68.93,
+        "avg30": 65.67
+      }
+    }
+  },
+  "swsh7-205": {
+    "id": "swsh7-205",
+    "name": "Leafeon VMAX",
+    "number": "205",
+    "hp": "310",
+    "rarity": "Rare Rainbow",
+    "setName": "Evolving Skies",
+    "printedTotal": 203,
+    "images": {
+      "small": "https://images.pokemontcg.io/swsh7/205.png",
+      "large": "https://images.pokemontcg.io/swsh7/205_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/swsh7-205",
+      "updatedAt": "2026-12-26T14:34:08.643Z",
+      "prices": {
+        "holofoil": {
+          "low": 330,
+          "mid": 377,
+          "high": 5027.09,
+          "market": 339.04,
+          "directLow": 330.08
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-26T14:33:54.129Z",
+      "prices": {
+        "averageSellPrice": 289.05,
+        "lowPrice": 50,
+        "trendPrice": 331.41,
+        "avg1": 349.97,
+        "avg7": 351.96,
+        "avg30": 309.24
+      }
+    }
+  },
+  "swsh7-209": {
+    "id": "swsh7-209",
+    "name": "Glaceon VMAX",
+    "number": "209",
+    "hp": "310",
+    "rarity": "Rare Rainbow",
+    "setName": "Evolving Skies",
+    "printedTotal": 203,
+    "images": {
+      "small": "https://images.pokemontcg.io/swsh7/209.png",
+      "large": "https://images.pokemontcg.io/swsh7/209_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/swsh7-209",
+      "updatedAt": "2026-12-26T14:34:08.643Z",
+      "prices": {
+        "holofoil": {
+          "low": 269.48,
+          "mid": 297.99,
+          "high": 2000,
+          "market": 277.84,
+          "directLow": 289.69
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-26T14:33:54.116Z",
+      "prices": {
+        "averageSellPrice": 232.55,
+        "lowPrice": 100,
+        "trendPrice": 245.64,
+        "avg1": 209.99,
+        "avg7": 249.42,
+        "avg30": 244.33
+      }
+    }
+  },
+  "swsh7-111": {
+    "id": "swsh7-111",
+    "name": "Rayquaza VMAX",
+    "number": "111",
+    "hp": "320",
+    "rarity": "Rare Holo VMAX",
+    "setName": "Evolving Skies",
+    "printedTotal": 203,
+    "images": {
+      "small": "https://images.pokemontcg.io/swsh7/111.png",
+      "large": "https://images.pokemontcg.io/swsh7/111_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/swsh7-111",
+      "updatedAt": "2026-12-27T04:54:03.630Z",
+      "prices": {
+        "holofoil": {
+          "low": 8.12,
+          "mid": 14.47,
+          "high": 100,
+          "market": 12.36,
+          "directLow": null
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-27T04:53:49.022Z",
+      "prices": {
+        "averageSellPrice": 11.78,
+        "lowPrice": 6.7,
+        "trendPrice": 11.21,
+        "avg1": 13.43,
+        "avg7": 13.15,
+        "avg30": 11.94
+      }
+    }
+  },
+  "swsh7-95": {
+    "id": "swsh7-95",
+    "name": "Umbreon VMAX",
+    "number": "95",
+    "hp": "310",
+    "rarity": "Rare Holo VMAX",
+    "setName": "Evolving Skies",
+    "printedTotal": 203,
+    "images": {
+      "small": "https://images.pokemontcg.io/swsh7/95.png",
+      "large": "https://images.pokemontcg.io/swsh7/95_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/swsh7-95",
+      "updatedAt": "2026-12-27T04:54:03.630Z",
+      "prices": {
+        "holofoil": {
+          "low": 22.5,
+          "mid": 29.94,
+          "high": 265.97,
+          "market": 26.76,
+          "directLow": 31.49
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-27T04:53:49.032Z",
+      "prices": {
+        "averageSellPrice": 21.87,
+        "lowPrice": 10,
+        "trendPrice": 24.41,
+        "avg1": 18.99,
+        "avg7": 25.57,
+        "avg30": 21.6
+      }
+    }
+  },
+  "base2-8": {
+    "id": "base2-8",
+    "name": "Pidgeot",
+    "number": "8",
+    "hp": "80",
+    "rarity": "Rare Holo",
+    "setName": "Jungle",
+    "printedTotal": 64,
+    "images": {
+      "small": "https://images.pokemontcg.io/base2/8.png",
+      "large": "https://images.pokemontcg.io/base2/8_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base2-8",
+      "updatedAt": "2026-12-26T14:33:54.788Z",
+      "prices": {
+        "1stEditionHolofoil": {
+          "low": 84,
+          "mid": 249.98,
+          "high": 1409.7,
+          "market": 142.89,
+          "directLow": null
+        },
+        "unlimitedHolofoil": {
+          "low": 28,
+          "mid": 45.49,
+          "high": 256.98,
+          "market": 52.74,
+          "directLow": 99.99
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-26T14:33:54.123Z",
+      "prices": {
+        "averageSellPrice": 37.5,
+        "lowPrice": 4,
+        "trendPrice": 69.97,
+        "avg1": 250,
+        "avg7": 45.03,
+        "avg30": 33.74
+      }
+    }
+  },
+  "base2-15": {
+    "id": "base2-15",
+    "name": "Vileplume",
+    "number": "15",
+    "hp": "80",
+    "rarity": "Rare Holo",
+    "setName": "Jungle",
+    "printedTotal": 64,
+    "images": {
+      "small": "https://images.pokemontcg.io/base2/15.png",
+      "large": "https://images.pokemontcg.io/base2/15_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base2-15",
+      "updatedAt": "2026-12-27T04:53:49.523Z",
+      "prices": {
+        "1stEditionHolofoil": {
+          "low": 54.99,
+          "mid": 79.99,
+          "high": 926.75,
+          "market": 149.01,
+          "directLow": null
+        },
+        "unlimitedHolofoil": {
+          "low": 20,
+          "mid": 30.92,
+          "high": 403.82,
+          "market": 33.03,
+          "directLow": null
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-27T04:53:49.035Z",
+      "prices": {
+        "averageSellPrice": 22.48,
+        "lowPrice": 4,
+        "trendPrice": 19.72,
+        "avg1": 9.88,
+        "avg7": 20.2,
+        "avg30": 22.68
+      }
+    }
+  },
+  "base3-3": {
+    "id": "base3-3",
+    "name": "Ditto",
+    "number": "3",
+    "hp": "50",
+    "rarity": "Rare Holo",
+    "setName": "Fossil",
+    "printedTotal": 62,
+    "images": {
+      "small": "https://images.pokemontcg.io/base3/3.png",
+      "large": "https://images.pokemontcg.io/base3/3_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base3-3",
+      "updatedAt": "2026-12-27T04:53:49.623Z",
+      "prices": {
+        "1stEditionHolofoil": {
+          "low": 98.99,
+          "mid": 189.21,
+          "high": 497.63,
+          "market": 156.21,
+          "directLow": 101.25
+        },
+        "unlimitedHolofoil": {
+          "low": 31.16,
+          "mid": 51.58,
+          "high": 470.77,
+          "market": 46.12,
+          "directLow": null
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-27T04:53:49.032Z",
+      "prices": {
+        "averageSellPrice": 57.72,
+        "lowPrice": 7.6,
+        "trendPrice": 78.96,
+        "avg1": 24.99,
+        "avg7": 65.59,
+        "avg30": 50.52
+      }
+    }
+  },
+  "base3-7": {
+    "id": "base3-7",
+    "name": "Hitmonlee",
+    "number": "7",
+    "hp": "60",
+    "rarity": "Rare Holo",
+    "setName": "Fossil",
+    "printedTotal": 62,
+    "images": {
+      "small": "https://images.pokemontcg.io/base3/7.png",
+      "large": "https://images.pokemontcg.io/base3/7_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/base3-7",
+      "updatedAt": "2026-12-27T04:53:49.623Z",
+      "prices": {
+        "1stEditionHolofoil": {
+          "low": 90,
+          "mid": 249.99,
+          "high": 9999,
+          "market": 153.96,
+          "directLow": 249.99
+        },
+        "unlimitedHolofoil": {
+          "low": 23.5,
+          "mid": 27.99,
+          "high": 128.45,
+          "market": 37.42,
+          "directLow": 79.99
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-27T04:53:49.022Z",
+      "prices": {
+        "averageSellPrice": 39.46,
+        "lowPrice": 5.5,
+        "trendPrice": 49.4,
+        "avg1": 16.03,
+        "avg7": 30.24,
+        "avg30": 37.77
+      }
+    }
+  },
+  "swsh7-204": {
+    "id": "swsh7-204",
+    "name": "Leafeon VMAX",
+    "number": "204",
+    "hp": "310",
+    "rarity": "Rare Rainbow",
+    "setName": "Evolving Skies",
+    "printedTotal": 203,
+    "images": {
+      "small": "https://images.pokemontcg.io/swsh7/204.png",
+      "large": "https://images.pokemontcg.io/swsh7/204_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/swsh7-204",
+      "updatedAt": "2026-12-27T04:54:03.630Z",
+      "prices": {
+        "holofoil": {
+          "low": 34,
+          "mid": 45.17,
+          "high": 288.67,
+          "market": 42.18,
+          "directLow": 44.99
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-27T04:53:49.016Z",
+      "prices": {
+        "averageSellPrice": 39.01,
+        "lowPrice": 20,
+        "trendPrice": 39.38,
+        "avg1": 27,
+        "avg7": 36.42,
+        "avg30": 36.47
+      }
+    }
+  },
+  "swsh7-208": {
+    "id": "swsh7-208",
+    "name": "Glaceon VMAX",
+    "number": "208",
+    "hp": "310",
+    "rarity": "Rare Rainbow",
+    "setName": "Evolving Skies",
+    "printedTotal": 203,
+    "images": {
+      "small": "https://images.pokemontcg.io/swsh7/208.png",
+      "large": "https://images.pokemontcg.io/swsh7/208_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/swsh7-208",
+      "updatedAt": "2026-12-26T14:34:08.643Z",
+      "prices": {
+        "holofoil": {
+          "low": 31.99,
+          "mid": 38.4,
+          "high": 266.94,
+          "market": 35.53,
+          "directLow": 43.85
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-26T14:33:54.129Z",
+      "prices": {
+        "averageSellPrice": 34.83,
+        "lowPrice": 10,
+        "trendPrice": 34.23,
+        "avg1": 22,
+        "avg7": 31.69,
+        "avg30": 32.92
+      }
+    }
+  },
+  "swsh12pt5gg-GG69": {
+    "id": "swsh12pt5gg-GG69",
+    "name": "Giratina VSTAR",
+    "number": "GG69",
+    "hp": "280",
+    "rarity": "Rare Secret",
+    "setName": "Crown Zenith Galarian Gallery",
+    "printedTotal": null,
+    "images": {
+      "small": "https://images.pokemontcg.io/swsh12pt5gg/GG69.png",
+      "large": "https://images.pokemontcg.io/swsh12pt5gg/GG69_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/swsh12pt5gg-GG69",
+      "updatedAt": "2026/12/27",
+      "prices": {
+        "holofoil": {
+          "low": 249.99,
+          "mid": 309.0,
+          "high": 899.0,
+          "market": 312.45,
+          "directLow": 275.0
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-27T04:53:49.022Z",
+      "prices": {
+        "averageSellPrice": 285.46,
+        "lowPrice": 160,
+        "trendPrice": 271.87,
+        "avg1": 222.49,
+        "avg7": 265.77,
+        "avg30": 287.37
+      }
+    }
+  },
+  "swsh12pt5gg-GG70": {
+    "id": "swsh12pt5gg-GG70",
+    "name": "Arceus VSTAR",
+    "number": "GG70",
+    "hp": "280",
+    "rarity": "Rare Secret",
+    "setName": "Crown Zenith Galarian Gallery",
+    "printedTotal": null,
+    "images": {
+      "small": "https://images.pokemontcg.io/swsh12pt5gg/GG70.png",
+      "large": "https://images.pokemontcg.io/swsh12pt5gg/GG70_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/swsh12pt5gg-GG70",
+      "updatedAt": "2026/12/27",
+      "prices": {
+        "holofoil": {
+          "low": 174.99,
+          "mid": 214.5,
+          "high": 649.0,
+          "market": 219.8,
+          "directLow": 189.0
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-26T14:33:54.116Z",
+      "prices": {
+        "averageSellPrice": 177.15,
+        "lowPrice": 89.9,
+        "trendPrice": 194.17,
+        "avg1": 232.5,
+        "avg7": 195.31,
+        "avg30": 178.56
+      }
+    }
+  },
+  "swsh12pt5gg-GG44": {
+    "id": "swsh12pt5gg-GG44",
+    "name": "Mewtwo VSTAR",
+    "number": "GG44",
+    "hp": "280",
+    "rarity": "Rare Holo VSTAR",
+    "setName": "Crown Zenith Galarian Gallery",
+    "printedTotal": null,
+    "images": {
+      "small": "https://images.pokemontcg.io/swsh12pt5gg/GG44.png",
+      "large": "https://images.pokemontcg.io/swsh12pt5gg/GG44_hires.png"
+    },
+    "tcgplayer": {
+      "url": "https://prices.pokemontcg.io/tcgplayer/swsh12pt5gg-GG44",
+      "updatedAt": "2026/12/27",
+      "prices": {
+        "holofoil": {
+          "low": 189.0,
+          "mid": 239.99,
+          "high": 720.0,
+          "market": 246.15,
+          "directLow": 205.0
+        }
+      }
+    },
+    "cardmarket": {
+      "url": null,
+      "updatedAt": "2026-12-27T04:53:49.022Z",
+      "prices": {
+        "averageSellPrice": 221.12,
+        "lowPrice": 95,
+        "trendPrice": 217.75,
+        "avg1": 220,
+        "avg7": 195.45,
+        "avg30": 214.16
+      }
+    }
   }
 }

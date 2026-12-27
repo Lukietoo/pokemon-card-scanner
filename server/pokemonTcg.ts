@@ -5,6 +5,22 @@ import { normalizeVariantKey } from '../src/pricing/variants';
 const POKEMONTCG_BASE = 'https://api.pokemontcg.io/v2';
 const TCGDEX_BASE = 'https://api.tcgdex.net/v2/en';
 
+export const UPSTREAM_TIMEOUT_MS = 2500;
+
+export type UpstreamErrorKind = 'timeout' | 'rate-limit' | 'server' | 'http' | 'network';
+
+export class UpstreamError extends Error {
+  readonly status?: number;
+  readonly kind: UpstreamErrorKind;
+
+  constructor(message: string, kind: UpstreamErrorKind, status?: number) {
+    super(message);
+    this.name = 'UpstreamError';
+    this.kind = kind;
+    this.status = status;
+  }
+}
+
 interface PokemonTcgCard {
   id: string;
   name: string;
@@ -25,7 +41,7 @@ interface PokemonTcgCard {
   };
 }
 
-async function fetchJson<T>(url: string, timeoutMs = 8000): Promise<T> {
+export async function fetchJson<T>(url: string, timeoutMs = UPSTREAM_TIMEOUT_MS): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -36,26 +52,29 @@ async function fetchJson<T>(url: string, timeoutMs = 8000): Promise<T> {
         'User-Agent': 'pokemon-card-scanner-demo/0.1',
       },
     });
+    if (response.status === 429) {
+      throw new UpstreamError(`HTTP 429 for ${url}`, 'rate-limit', 429);
+    }
+    if (response.status >= 500) {
+      throw new UpstreamError(`HTTP ${response.status} for ${url}`, 'server', response.status);
+    }
     if (!response.ok) {
-      throw new Error(`HTTP ${response.status} for ${url}`);
+      throw new UpstreamError(`HTTP ${response.status} for ${url}`, 'http', response.status);
     }
     return (await response.json()) as T;
+  } catch (error) {
+    if (error instanceof UpstreamError) throw error;
+    if (isAbortError(error)) {
+      throw new UpstreamError(`Timed out after ${timeoutMs}ms for ${url}`, 'timeout');
+    }
+    throw new UpstreamError(error instanceof Error ? error.message : 'Upstream request failed', 'network');
   } finally {
     clearTimeout(timer);
   }
 }
 
-async function fetchWithRetry<T>(url: string, attempts = 3): Promise<T> {
-  let lastError: unknown;
-  for (let i = 0; i < attempts; i += 1) {
-    try {
-      return await fetchJson<T>(url, 7000);
-    } catch (error) {
-      lastError = error;
-      await new Promise((resolve) => setTimeout(resolve, 250 * (i + 1)));
-    }
-  }
-  throw lastError instanceof Error ? lastError : new Error('Upstream request failed');
+function isAbortError(error: unknown): boolean {
+  return Boolean(error && typeof error === 'object' && 'name' in error && (error as { name: string }).name === 'AbortError');
 }
 
 export function mapPokemonTcgCard(card: PokemonTcgCard, score = 100): CardMatch {
@@ -110,12 +129,14 @@ export function quoteFromPokemonTcg(card: PokemonTcgCard, source: CardPriceQuote
 
 export async function searchPokemonTcg(query: string, pageSize = 12): Promise<CardMatch[]> {
   const url = `${POKEMONTCG_BASE}/cards?q=${encodeURIComponent(query)}&pageSize=${pageSize}`;
-  const payload = await fetchWithRetry<{ data: PokemonTcgCard[] }>(url, 2);
+  const payload = await fetchJson<{ data: PokemonTcgCard[] }>(url);
   return (payload.data ?? []).map((card, index) => mapPokemonTcgCard(card, 100 - index));
 }
 
-export async function getPokemonTcgCard(cardId: string): Promise<{ match: CardMatch; quote: CardPriceQuote; raw: PokemonTcgCard }> {
-  const payload = await fetchWithRetry<{ data: PokemonTcgCard }>(`${POKEMONTCG_BASE}/cards/${encodeURIComponent(cardId)}`, 3);
+export async function getPokemonTcgCard(
+  cardId: string,
+): Promise<{ match: CardMatch; quote: CardPriceQuote; raw: PokemonTcgCard }> {
+  const payload = await fetchJson<{ data: PokemonTcgCard }>(`${POKEMONTCG_BASE}/cards/${encodeURIComponent(cardId)}`);
   return {
     match: mapPokemonTcgCard(payload.data),
     quote: quoteFromPokemonTcg(payload.data, 'live'),
@@ -137,18 +158,20 @@ interface TcgdexCard {
   };
 }
 
-function tcgdexIdFromPokemonTcg(cardId: string): string {
+export function tcgdexIdFromPokemonTcg(cardId: string): string {
   if (cardId.startsWith('sv3pt5-')) return cardId.replace('sv3pt5-', 'sv03.5-');
   if (cardId.startsWith('sv4pt5-')) return cardId.replace('sv4pt5-', 'sv04.5-');
   if (cardId.startsWith('sv6pt5-')) return cardId.replace('sv6pt5-', 'sv06.5-');
   if (cardId.startsWith('sv8pt5-')) return cardId.replace('sv8pt5-', 'sv08.5-');
   if (cardId.startsWith('swsh45-')) return cardId.replace('swsh45-', 'swsh4.5-');
+  if (cardId.startsWith('swsh12pt5gg-')) return cardId.replace('swsh12pt5gg-', 'swsh12.5gg-');
+  if (cardId.startsWith('swsh12pt5-')) return cardId.replace('swsh12pt5-', 'swsh12.5-');
   return cardId;
 }
 
 export async function getTcgdexQuote(cardId: string): Promise<CardPriceQuote> {
   const tcgdexId = tcgdexIdFromPokemonTcg(cardId);
-  const card = await fetchWithRetry<TcgdexCard>(`${TCGDEX_BASE}/cards/${encodeURIComponent(tcgdexId)}`, 2);
+  const card = await fetchJson<TcgdexCard>(`${TCGDEX_BASE}/cards/${encodeURIComponent(tcgdexId)}`);
   const tcg = card.pricing?.tcgplayer ?? {};
   const variants: Partial<Record<CardVariant, VariantPrice>> = {};
 

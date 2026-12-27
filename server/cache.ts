@@ -1,3 +1,5 @@
+export { InflightGroup, TtlCache, cachedLookup, type CacheHit } from '../src/pricing/ttlCache';
+
 interface CacheEntry<T> {
   value: T;
   expiresAt: number;
@@ -19,8 +21,25 @@ export class MemoryCache<T> {
     return { value: entry.value, storedAt: entry.storedAt, fresh };
   }
 
-  set(key: string, value: T): void {
+  peek(key: string): T | undefined {
+    const hit = this.get(key);
+    return hit?.fresh ? hit.value : undefined;
+  }
+
+  set(key: string, value: T, ttlMs = this.ttlMs): void {
     const now = Date.now();
-    this.store.set(key, { value, storedAt: now, expiresAt: now + this.ttlMs });
+    this.store.set(key, { value, storedAt: now, expiresAt: now + ttlMs });
+  }
+
+  delete(key: string): void {
+    this.store.delete(key);
+  }
+
+  clear(): void {
+    this.store.clear();
+  }
+
+  get size(): number {
+    return this.store.size;
   }
 }

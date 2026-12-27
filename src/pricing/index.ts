@@ -9,4 +9,29 @@ export {
   scoreCatalogCard,
 } from './fuzzyMatch';
 export { availableVariants, marketPriceForVariant, pickDefaultVariant } from './variants';
-export { fetchCardMatch, fetchCardPrice, lookupCards, refineCandidates } from './client';
+export {
+  clearPricingClientCache,
+  fetchCardMatch,
+  fetchCardPrice,
+  lookupCards,
+  peekCardPrice,
+  peekLookup,
+  refineCandidates,
+} from './client';
+export { lookupCacheKey, nameNumberKey } from './lookupKey';
+export { InflightGroup, TtlCache, cachedLookup } from './ttlCache';
+export {
+  clearOverlayCache,
+  formatOverlayQuote,
+  lookupOverlayQuote,
+  peekOverlayQuote,
+  rememberOverlayQuote,
+  type OverlayLookupInput,
+  type OverlayQuote,
+} from './overlay';
+export {
+  totalVideoSession,
+  type SessionCardPrice,
+  type VideoSessionTotal,
+  type VideoSessionTotalOptions,
+} from './sessionTotal';
