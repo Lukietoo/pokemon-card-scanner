@@ -47,6 +47,24 @@ describe('trackToDetection', () => {
   it('keeps unidentified tracks in scanning state', () => {
     assert.equal(detectionStatus('detecting', undefined, false), 'scanning');
     assert.equal(detectionStatus('unknown', null, false), 'unmatched');
+    assert.equal(
+      detectionStatus(
+        'unknown',
+        {
+          displayName: 'Pikachu',
+          setName: 'Base',
+          number: '58/102',
+          marketPrice: 5.76,
+          lowPrice: 1.88,
+          highPrice: 1000,
+          variant: 'normal',
+          source: 'fallback',
+          fetchedAt: '2026-12-27T00:00:00.000Z',
+        },
+        false,
+      ),
+      'matched',
+    );
   });
 
   it('rejects overlay quotes whose collector number does not match OCR', () => {
@@ -64,5 +82,9 @@ describe('trackToDetection', () => {
     assert.equal(quoteMatchesOcr(quote, '15/102'), false);
     assert.equal(quoteMatchesOcr({ ...quote, displayName: 'Charizard', number: '4/102' }, '4/102'), true);
     assert.equal(quoteMatchesOcr({ ...quote, displayName: 'Umbreon VMAX', number: '215/203' }, '215/208'), true);
+    assert.equal(
+      quoteMatchesOcr({ ...quote, displayName: 'Raichu', number: '14/62' }, '14/62', 'Dragonite'),
+      false,
+    );
   });
 });

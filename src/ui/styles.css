@@ -207,14 +207,14 @@ canvas.ar-media {
 }
 
 .ar-badge.compact {
-  min-width: 52px;
-  max-width: 96px;
-  padding: 0.22rem 0.38rem 0.24rem;
+  min-width: 46px;
+  max-width: 88px;
+  padding: 0.16rem 0.28rem 0.18rem;
   border-radius: 10px;
 }
 
 .ar-badge.compact strong {
-  font-size: 0.78rem;
+  font-size: 0.72rem;
 }
 
 .ar-badge.scanning strong,

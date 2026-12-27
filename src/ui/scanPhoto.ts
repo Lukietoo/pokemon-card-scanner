@@ -29,20 +29,27 @@ export function canvasFromImage(image: HTMLImageElement): HTMLCanvasElement {
 }
 
 export function detectPhotoCards(image: HTMLImageElement): DetectedCard[] {
-  const detected = detectCardsInFrame(image, { maxCards: 9 });
+  const width = image.naturalWidth || image.width;
+  const height = image.naturalHeight || image.height;
+  const aspect = width / Math.max(1, height);
+  const detected = detectCardsInFrame(image, { maxCards: 9 }).filter((card) => card.bbox.height >= card.bbox.width);
+  const singleCardPhoto = aspect > 0.58 && aspect < 0.86;
+  if (singleCardPhoto && detected.length <= 1) return [fullFrameCard()];
   if (detected.length) return detected;
-  return [
-    {
-      bbox: { x: 0.03, y: 0.03, width: 0.94, height: 0.94 },
-      corners: [
-        { x: 0.03, y: 0.03 },
-        { x: 0.97, y: 0.03 },
-        { x: 0.97, y: 0.97 },
-        { x: 0.03, y: 0.97 },
-      ],
-      score: 0.4,
-    },
-  ];
+  return [fullFrameCard()];
+}
+
+function fullFrameCard(): DetectedCard {
+  return {
+    bbox: { x: 0.02, y: 0.02, width: 0.96, height: 0.96 },
+    corners: [
+      { x: 0.02, y: 0.02 },
+      { x: 0.98, y: 0.02 },
+      { x: 0.98, y: 0.98 },
+      { x: 0.02, y: 0.98 },
+    ],
+    score: 0.4,
+  };
 }
 
 export function cropNormalizedBox(source: HTMLCanvasElement, box: NormBox): HTMLCanvasElement {

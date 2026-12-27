@@ -29,7 +29,9 @@ export function isPlausibleOcrName(name?: string): boolean {
 export function quoteMatchesOcr(quote: OverlayQuote, collectorNumber?: string, name?: string): boolean {
   const expected = parseCollectorNumber(collectorNumber);
   const actual = parseCollectorNumber(quote.number);
-  if (expected.number && actual.number) return expected.number === actual.number;
+  if (expected.number && actual.number && expected.number !== actual.number) return false;
+  if (isPlausibleOcrName(name) && nameSimilarity(name!, quote.displayName) < 0.5) return false;
+  if (expected.number && actual.number) return true;
   if (!expected.number && isPlausibleOcrName(name)) {
     return nameSimilarity(name!, quote.displayName) >= 0.78;
   }
@@ -41,8 +43,8 @@ export function detectionStatus(
   quote: OverlayQuote | null | undefined,
   lookingUp: boolean,
 ): DetectionStatus {
-  if (trackStatus === 'unknown' || trackStatus === 'photo-unknown') return 'unmatched';
   if (quote && typeof quote.marketPrice === 'number') return 'matched';
+  if (trackStatus === 'unknown' || trackStatus === 'photo-unknown') return 'unmatched';
   if (quote === null && !lookingUp) return 'unmatched';
   if (trackStatus === 'identified' || trackStatus === 'photo-identified') {
     return lookingUp || quote === undefined ? 'scanning' : 'unmatched';

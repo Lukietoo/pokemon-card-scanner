@@ -65,14 +65,23 @@ describe('CardTracker', () => {
       numberConfidence: 90,
     });
     tracker.applyOcr(trackId, {
-      rawText: 'Raticate 40/102',
+      rawText: 'Raticate',
       name: 'Raticate',
-      collectorNumber: '40/102',
       confidence: 60,
-      numberConfidence: 58,
+      numberConfidence: 20,
     });
     assert.equal(tracker.snapshot()[0].ocrResult?.collectorNumber, '4/102');
     assert.equal(tracker.snapshot()[0].ocrResult?.name, 'Charizard');
+
+    tracker.applyOcr(trackId, {
+      rawText: 'Pikachu 58/102',
+      name: 'Pikachu',
+      collectorNumber: '58/102',
+      confidence: 84,
+      numberConfidence: 86,
+    });
+    assert.equal(tracker.snapshot()[0].ocrResult?.collectorNumber, '58/102');
+    assert.equal(tracker.snapshot()[0].ocrResult?.name, 'Pikachu');
   });
 
   it('clamps boxes to normalized 0..1 bounds', () => {

@@ -241,9 +241,7 @@ function shouldReplaceOcr(previous: OcrExtraction | undefined, next: OcrExtracti
     return (next.confidence ?? 0) >= (previous.confidence ?? 0) - 4;
   }
   if (previousNumber && nextNumber && previousNumber !== nextNumber) {
-    const previousScore = previous.numberConfidence ?? previous.confidence ?? 0;
-    const nextScore = next.numberConfidence ?? next.confidence ?? 0;
-    return nextScore >= previousScore;
+    return true;
   }
   if (!previousNumber && nextNumber) return true;
   if (previousNumber && !nextNumber) return false;

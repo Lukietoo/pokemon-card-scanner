@@ -167,6 +167,9 @@ export function ArScanner() {
 
     const key = quoteKey(inputName, inputNumber);
     const existing = quotesRef.current.get(id);
+    if (pricedKeysRef.current.get(id) && pricedKeysRef.current.get(id) !== key) {
+      quotesRef.current.delete(id);
+    }
     if (pricedKeysRef.current.get(id) === key && existing && quoteMatchesOcr(existing, inputNumber, inputName)) return;
 
     const peeked = inputName ? peekOverlayQuote(inputName, inputNumber) : undefined;
@@ -294,7 +297,13 @@ export function ArScanner() {
     const canvasHost = demoCanvasRef.current;
     if (!video) return;
 
-    const demo = createDemoCardStream({ mode, width: 1280, height: 720, fps: 30 });
+    const portrait = window.innerHeight > window.innerWidth;
+    const demo = createDemoCardStream({
+      mode,
+      width: portrait ? 720 : 1280,
+      height: portrait ? 1280 : 720,
+      fps: 30,
+    });
     demoRef.current = demo;
     demo.start();
 
