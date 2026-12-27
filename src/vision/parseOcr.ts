@@ -1,4 +1,5 @@
 import type { OcrExtraction } from '../types';
+import { annotateOcrCardGate, type CardOcrExtraction } from './cardGate';
 
 const NAME_BLOCKLIST = [
   'basic',
@@ -38,11 +39,19 @@ const PREFIX_PATTERNS: Array<{ canonical: string; pattern: string }> = [
   { canonical: 'RC', pattern: 'RC' },
   { canonical: 'SH', pattern: '[S5]H' },
   { canonical: 'DP', pattern: 'DP' },
+  { canonical: 'SL', pattern: '[S5]L' },
   { canonical: 'PR', pattern: 'PR' },
   { canonical: 'H', pattern: 'H' },
 ];
 
 const PREFIX_ALT = PREFIX_PATTERNS.map((entry) => entry.pattern).join('|');
+const WORD_NUMBERS = ['ONE', 'TWO', 'THREE', 'FOUR'] as const;
+
+const KNOWN_PRINTED_TOTALS = new Set([
+  62, 64, 82, 102, 105, 111, 132, 144, 147, 165, 182, 186, 75, 66, 53, 90, 91, 92, 95, 97, 98, 99, 100, 101, 103, 106, 107,
+  108, 109, 113, 114, 115, 116, 119, 122, 123, 124, 127, 130, 131, 135, 145, 146, 149, 156, 160, 162, 163, 167, 168, 172,
+  181, 185, 189, 191, 192, 193, 195, 196, 197, 198, 202, 203, 214, 226, 236, 25, 30, 32, 70, 122,
+]);
 
 export function parseOcrText(parts: {
   titleText: string;
@@ -52,7 +61,7 @@ export function parseOcrText(parts: {
   confidence: number;
   nameConfidence?: number;
   numberConfidence?: number;
-}): OcrExtraction {
+}): CardOcrExtraction {
   const rawText = [parts.titleText, parts.hpText, parts.numberText, parts.fullText].filter(Boolean).join('\n');
   const name = extractName(parts.titleText) ?? extractName(parts.fullText ?? '');
   const hp = extractHp(`${parts.hpText} ${parts.titleText} ${parts.fullText ?? ''}`);
@@ -61,7 +70,7 @@ export function parseOcrText(parts: {
     recoverGluedCollectorNumber(parts.numberText) ??
     extractCollectorNumber(`${parts.numberText} ${parts.fullText ?? ''}`);
 
-  return {
+  const parsed: OcrExtraction = {
     rawText,
     name,
     collectorNumber,
@@ -70,6 +79,7 @@ export function parseOcrText(parts: {
     nameConfidence: parts.nameConfidence,
     numberConfidence: parts.numberConfidence,
   };
+  return annotateOcrCardGate(parsed);
 }
 
 export function extractName(text: string): string | undefined {
@@ -103,7 +113,10 @@ export function extractCollectorNumber(text: string): string | undefined {
   const prepared = prepareCollectorText(text);
 
   const dual = prepared.match(
-    new RegExp(`\\b(${PREFIX_ALT})\\s*[-:]?\\s*([${DIGIT_CLASS}]{1,3})\\s*\\/\\s*(${PREFIX_ALT})\\s*[-:]?\\s*([${DIGIT_CLASS}]{1,3})\\b`, 'i'),
+    new RegExp(
+      `\\b(${PREFIX_ALT})\\s*[-:]?\\s*([${DIGIT_CLASS}]{1,3})\\s*\\/\\s*(${PREFIX_ALT})\\s*[-:]?\\s*([${DIGIT_CLASS}]{1,3})\\b`,
+      'i',
+    ),
   );
   if (dual) {
     const leftPrefix = canonicalPrefix(dual[1]);
@@ -123,12 +136,10 @@ export function extractCollectorNumber(text: string): string | undefined {
     }
   }
 
-  const standard = prepared.match(
-    new RegExp(`\\b([${DIGIT_CLASS}]{1,3}[A-Za-z]?)\\s*\\/\\s*([${DIGIT_CLASS}]{1,3})\\b`),
-  );
+  const standard = prepared.match(new RegExp(`\\b([${DIGIT_CLASS}]{1,3}[A-Za-z]?)\\s*\\/\\s*([${DIGIT_CLASS}]{1,3})\\b`));
   if (standard) {
     const left = normalizeStandardLeft(standard[1]);
-    const right = normalizeNumericSegment(standard[2]);
+    const right = repairPrintedTotal(normalizeNumericSegment(standard[2]), left);
     if (left && right) return `${left}/${right}`;
   }
 
@@ -146,14 +157,30 @@ export function extractCollectorNumber(text: string): string | undefined {
 
   const compactSlash = compact.match(new RegExp(`([${DIGIT_CLASS}]{1,3})\\/([${DIGIT_CLASS}]{1,3})`));
   if (compactSlash) {
-    return `${normalizeNumericSegment(compactSlash[1])}/${normalizeNumericSegment(compactSlash[2])}`;
+    const left = normalizeNumericSegment(compactSlash[1]);
+    return `${left}/${repairPrintedTotal(normalizeNumericSegment(compactSlash[2]), left)}`;
   }
+
+  const wordNumber = prepared.match(new RegExp(`\\b(${WORD_NUMBERS.join('|')})\\b`, 'i'));
+  if (wordNumber) return wordNumber[1].toUpperCase();
+
+  const alph = prepared.match(/\bALPH\b/i);
+  if (alph) return 'ALPH';
+
+  const shinyLegend = prepared.match(new RegExp(`\\b([S5]L)\\s*[-:]?\\s*([${DIGIT_CLASS}]{1,2})\\b`, 'i'));
+  if (shinyLegend) return `SL${normalizeNumericSegment(shinyLegend[2])}`;
 
   const svp = prepared.match(new RegExp(`\\b([S5]VP)\\s*[-:]?\\s*([${DIGIT_CLASS}]{1,3})\\b`, 'i'));
   if (svp) return `SVP${normalizeNumericSegment(svp[2]).padStart(3, '0')}`;
 
+  const subset = prepared.match(new RegExp(`\\b(TG|GG|SV|RC|SH|SL)\\s*[-:]?\\s*([${DIGIT_CLASS}]{1,3})\\b`, 'i'));
+  if (subset) return `${subset[1].toUpperCase()}${normalizeNumericSegment(subset[2])}`;
+
   const promo = prepared.match(
-    new RegExp(`\\b(SWSH|[S5]W[S5]H|SM|[S5]M|XY|BW|[B8]W|SH|[S5]H)\\s*[-:]?\\s*([${DIGIT_CLASS}]{1,3})\\b`, 'i'),
+    new RegExp(
+      `\\b(SWSH|[S5]W[S5]H|HGSS|HG[S5][S5]|SM|[S5]M|XY|BW|[B8]W|DP|SH|[S5]H)\\s*[-:]?\\s*([${DIGIT_CLASS}]{1,3})\\b`,
+      'i',
+    ),
   );
   if (promo) {
     const prefix = canonicalPrefix(promo[1]) ?? promo[1].toUpperCase();
@@ -179,10 +206,12 @@ export function recoverGluedCollectorNumber(text: string): string | undefined {
   for (const totalLen of [3, 2]) {
     if (digits.length <= totalLen) continue;
     const left = digits.slice(0, digits.length - totalLen);
-    const right = digits.slice(digits.length - totalLen);
+    const right = repairPrintedTotal(digits.slice(digits.length - totalLen), left);
     if (left.length >= 1 && left.length <= 3 && Number(right) >= 10) return `${left}/${right}`;
   }
-  if (digits.length === 3 && Number(digits.slice(1)) >= 10) return `${digits[0]}/${digits.slice(1)}`;
+  if (digits.length === 3 && Number(digits.slice(1)) >= 10) {
+    return `${digits[0]}/${repairPrintedTotal(digits.slice(1), digits[0])}`;
+  }
   return undefined;
 }
 
@@ -192,9 +221,58 @@ export function normalizeNumericSegment(value: string): string {
     .replace(/[Il|]/g, '1')
     .replace(/[Ss]/g, '5')
     .replace(/B/g, '8')
+    .replace(/b/g, '8')
     .replace(/[Zz]/g, '2')
     .replace(/[Gg]/g, '6')
     .replace(/[^0-9]/g, '');
+}
+
+export function repairPrintedTotal(total: string, left?: string): string {
+  if (!total) return total;
+  if (/^0\d{2}$/.test(total)) return total;
+  if (total === '0') return '6';
+  const numeric = Number(total);
+  const leftNumber = left ? Number(left.replace(/[A-Za-z]/g, '')) : NaN;
+  const secretRareLikely = Number.isFinite(leftNumber) && Number.isFinite(numeric) && leftNumber > numeric + 40;
+
+  if (KNOWN_PRINTED_TOTALS.has(numeric) && !secretRareLikely && !/^0\d$/.test(total)) {
+    return total;
+  }
+
+  if (/^0\d$/.test(total)) {
+    for (const lead of ['6', '8', '9', '1', '7']) {
+      const candidate = `${lead}${total[1]}`;
+      if (KNOWN_PRINTED_TOTALS.has(Number(candidate))) return candidate;
+    }
+  }
+
+  const suspicious = total.length < 2 || /^0\d$/.test(total) || secretRareLikely || !KNOWN_PRINTED_TOTALS.has(numeric);
+  if (!suspicious) return total;
+  const repaired = uniqueKnownRepair(total);
+  if (repaired) return repaired;
+  return total;
+}
+
+function uniqueKnownRepair(total: string): string | undefined {
+  const swaps: Array<[string, string]> = [
+    ['0', '6'],
+    ['0', '8'],
+    ['6', '0'],
+    ['8', '0'],
+    ['1', '7'],
+    ['3', '8'],
+  ];
+  const hits = new Set<string>();
+  for (let i = 0; i < total.length; i += 1) {
+    for (const [from, to] of swaps) {
+      if (total[i] !== from) continue;
+      const candidate = `${total.slice(0, i)}${to}${total.slice(i + 1)}`;
+      if (KNOWN_PRINTED_TOTALS.has(Number(candidate))) hits.add(candidate);
+    }
+  }
+  if (hits.size === 1) return [...hits][0];
+  if (hits.has(`6${total.slice(1)}`) && total.startsWith('0')) return `6${total.slice(1)}`;
+  return undefined;
 }
 
 function prepareCollectorText(text: string): string {

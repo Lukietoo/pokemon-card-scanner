@@ -1,7 +1,15 @@
 export { SAMPLE_CARDS } from './samples';
 export type { SampleCardImage } from './samples';
-export { startCamera, stopCamera, oppositeFacing, alignmentFrame } from './camera';
-export type { CameraFacing, CameraSession } from './camera';
+export {
+  startCamera,
+  stopCamera,
+  oppositeFacing,
+  alignmentFrame,
+  listVideoInputDevices,
+  liveCameraConstraints,
+  openCameraStream,
+} from './camera';
+export type { CameraFacing, CameraSession, VideoInputDevice, LiveCameraOptions } from './camera';
 export {
   captureFrame,
   detectCardRegion,
@@ -10,7 +18,14 @@ export {
   normalizeForOcr,
   preprocessCardImage,
 } from './preprocess';
-export { extractCollectorNumber, extractHp, extractName, needsCandidateRefinement, parseOcrText } from './parseOcr';
+export { extractCollectorNumber, extractHp, extractName, needsCandidateRefinement, parseOcrText, repairPrintedTotal } from './parseOcr';
+export {
+  annotateOcrCardGate,
+  classifyPokemonCardText,
+  scoreCardAppearance,
+  aspectLooksLikePokemonCard,
+} from './cardGate';
+export type { CardOcrExtraction, CardAppearanceScore, PokemonCardTextScore } from './cardGate';
 export { recognizeCard, recognizeCardLive, terminateOcr, warmupOcr } from './ocr';
 export { scanImageSource } from './scanPipeline';
 export { detectCardsFromRaster } from './detectCards';

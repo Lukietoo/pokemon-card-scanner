@@ -1,6 +1,6 @@
 import { createWorker, PSM, type Worker } from 'tesseract.js';
-import type { OcrExtraction } from '../types';
 import { parseOcrText } from './parseOcr';
+import type { CardOcrExtraction } from './cardGate';
 import type { PreprocessedCard } from './preprocess';
 
 let workerPromise: Promise<Worker> | null = null;
@@ -29,15 +29,15 @@ export async function warmupOcr(): Promise<void> {
   await getWorker();
 }
 
-export async function recognizeCard(preprocessed: PreprocessedCard): Promise<OcrExtraction> {
+export async function recognizeCard(preprocessed: PreprocessedCard): Promise<CardOcrExtraction> {
   return enqueueWorker(() => recognizeCardUnlocked(preprocessed, false));
 }
 
-export async function recognizeCardLive(preprocessed: PreprocessedCard): Promise<OcrExtraction> {
+export async function recognizeCardLive(preprocessed: PreprocessedCard): Promise<CardOcrExtraction> {
   return enqueueWorker(() => recognizeCardUnlocked(preprocessed, true));
 }
 
-async function recognizeCardUnlocked(preprocessed: PreprocessedCard, live: boolean): Promise<OcrExtraction> {
+async function recognizeCardUnlocked(preprocessed: PreprocessedCard, live: boolean): Promise<CardOcrExtraction> {
   const worker = await getWorker();
 
   await worker.setParameters({

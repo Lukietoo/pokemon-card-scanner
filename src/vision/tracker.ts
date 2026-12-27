@@ -1,4 +1,5 @@
 import type { OcrExtraction } from '../types';
+import { annotateOcrCardGate, looksLikeNonCardText } from './cardGate';
 import { iou } from './detectCards';
 
 export type TrackedCardStatus = 'detecting' | 'scanning' | 'identified' | 'unknown';
@@ -21,6 +22,8 @@ export interface TrackedCard {
   corners?: NormalizedPoint[];
   status: TrackedCardStatus;
   ocrResult?: OcrExtraction;
+  isPokemonCard?: boolean;
+  cardConfidence?: number;
 }
 
 export interface TrackDetection {
@@ -43,6 +46,8 @@ interface InternalTrack {
   corners?: NormalizedPoint[];
   status: TrackedCardStatus;
   ocrResult?: OcrExtraction;
+  isPokemonCard?: boolean;
+  cardConfidence?: number;
   missed: number;
   hits: number;
   lastOcrAt: number;
@@ -106,6 +111,8 @@ export class CardTracker {
         bbox: detection.bbox,
         corners: detection.corners ?? bboxCorners(detection.bbox),
         status: 'detecting',
+        isPokemonCard: false,
+        cardConfidence: detection.score ?? 0,
         missed: 0,
         hits: 1,
         lastOcrAt: 0,
@@ -131,18 +138,49 @@ export class CardTracker {
     const track = this.tracks.find((entry) => entry.trackId === trackId);
     if (!track) return;
     track.lastOcrAt = at;
-    if (ocr?.collectorNumber || (ocr?.name && ocr.name.replace(/[^A-Za-z]/g, '').length >= 4 && ocr.confidence >= 55)) {
-      if (track.status === 'identified' && !shouldReplaceOcr(track.ocrResult, ocr)) {
+    if (!ocr) {
+      if (track.status !== 'identified') {
+        track.ocrResult = undefined;
+        track.status = 'unknown';
+      }
+      return;
+    }
+
+    const gated = annotateOcrCardGate(ocr);
+    track.cardConfidence = gated.cardConfidence;
+    if (!gated.isPokemonCard) {
+      track.isPokemonCard = false;
+      const readable = gated.rawText.replace(/[^A-Za-z0-9]/g, '').length >= 8;
+      if (looksLikeNonCardText(gated.rawText) || (readable && gated.confidence >= 48 && gated.cardConfidence < 0.28)) {
+        this.dropTrack(trackId);
         return;
       }
-      track.ocrResult = ocr;
+      if (track.status !== 'identified') {
+        track.ocrResult = gated;
+        track.status = 'unknown';
+      }
+      return;
+    }
+
+    if (gated.collectorNumber || (gated.name && gated.name.replace(/[^A-Za-z]/g, '').length >= 4 && gated.confidence >= 55)) {
+      if (track.status === 'identified' && track.ocrResult && !shouldReplaceOcr(track.ocrResult, gated)) {
+        return;
+      }
+      track.ocrResult = gated;
+      track.isPokemonCard = true;
+      track.cardConfidence = gated.cardConfidence;
       track.status = 'identified';
       return;
     }
     if (track.status !== 'identified') {
-      track.ocrResult = ocr;
+      track.ocrResult = gated;
+      track.isPokemonCard = true;
       track.status = 'unknown';
     }
+  }
+
+  dropTrack(trackId: string): void {
+    this.tracks = this.tracks.filter((track) => track.trackId !== trackId);
   }
 
   tracksNeedingOcr(now: number, intervalMs: number): InternalTrack[] {
@@ -162,6 +200,8 @@ export class CardTracker {
       corners: track.corners?.map((corner) => ({ ...corner })),
       status: track.status,
       ocrResult: track.ocrResult,
+      isPokemonCard: track.isPokemonCard,
+      cardConfidence: track.cardConfidence,
     }));
   }
 

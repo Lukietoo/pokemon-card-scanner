@@ -9,6 +9,8 @@ export interface DemoCardSpec {
   hp: string;
   accent: string;
   imageSrc?: string;
+  era?: string;
+  stage?: string;
 }
 
 export interface DemoCardStreamOptions {
@@ -29,15 +31,106 @@ export interface DemoCardStream {
 }
 
 const DEMO_CARDS: DemoCardSpec[] = [
-  { name: 'Charizard', collectorNumber: '4/102', hp: '120', accent: '#e25822', imageSrc: SAMPLE_CARDS[0]?.src },
-  { name: 'Pikachu', collectorNumber: '58/102', hp: '40', accent: '#f2c230', imageSrc: SAMPLE_CARDS[1]?.src },
-  { name: 'Umbreon VMAX', collectorNumber: '215/203', hp: '310', accent: '#2c3e70' },
-  { name: 'Mewtwo', collectorNumber: '10/102', hp: '60', accent: '#8d6ad9' },
-  { name: 'Blastoise', collectorNumber: '2/102', hp: '100', accent: '#3b82c4', imageSrc: SAMPLE_CARDS[3]?.src },
-  { name: 'Charizard ex', collectorNumber: '199/165', hp: '330', accent: '#d97706', imageSrc: SAMPLE_CARDS[2]?.src },
-  { name: 'Venusaur', collectorNumber: '15/102', hp: '100', accent: '#3f9b57' },
-  { name: 'Gengar', collectorNumber: '5/62', hp: '80', accent: '#6d4aff' },
-  { name: 'Dragonite', collectorNumber: '4/62', hp: '100', accent: '#d4a017' },
+  {
+    name: 'Charizard',
+    collectorNumber: '4/102',
+    hp: '120',
+    accent: '#e25822',
+    imageSrc: SAMPLE_CARDS[0]?.src,
+    era: 'WOTC Base',
+    stage: 'Stage 2',
+  },
+  {
+    name: 'Dragonite',
+    collectorNumber: '4/62',
+    hp: '100',
+    accent: '#d4a017',
+    era: 'WOTC Fossil',
+    stage: 'Stage 2',
+  },
+  {
+    name: 'Charizard ex',
+    collectorNumber: '100/109',
+    hp: '160',
+    accent: '#c2410c',
+    era: 'EX Ruby & Sapphire',
+    stage: 'Stage 2',
+  },
+  {
+    name: 'Rayquaza',
+    collectorNumber: '107/107',
+    hp: '90',
+    accent: '#15803d',
+    era: 'EX Deoxys Gold Star',
+    stage: 'Basic',
+  },
+  {
+    name: 'Dialga',
+    collectorNumber: '121/130',
+    hp: '90',
+    accent: '#64748b',
+    era: 'Diamond & Pearl',
+    stage: 'Basic',
+  },
+  {
+    name: 'Ho-Oh',
+    collectorNumber: '95/102',
+    hp: '90',
+    accent: '#ea580c',
+    era: 'HGSS',
+    stage: 'Basic',
+  },
+  {
+    name: 'Zekrom',
+    collectorNumber: '114/114',
+    hp: '130',
+    accent: '#1e3a8a',
+    era: 'Black & White',
+    stage: 'Basic',
+  },
+  {
+    name: 'Umbreon VMAX',
+    collectorNumber: '215/203',
+    hp: '310',
+    accent: '#2c3e70',
+    era: 'Sword & Shield',
+    stage: 'VMAX',
+  },
+  {
+    name: 'Charizard ex',
+    collectorNumber: '199/165',
+    hp: '330',
+    accent: '#d97706',
+    imageSrc: SAMPLE_CARDS[2]?.src,
+    era: 'Scarlet & Violet 151',
+    stage: 'Stage 2',
+  },
+  {
+    name: 'Pikachu',
+    collectorNumber: '58/102',
+    hp: '40',
+    accent: '#f2c230',
+    imageSrc: SAMPLE_CARDS[1]?.src,
+    era: 'WOTC Base',
+    stage: 'Basic',
+  },
+  {
+    name: 'Blastoise',
+    collectorNumber: '2/102',
+    hp: '100',
+    accent: '#3b82c4',
+    imageSrc: SAMPLE_CARDS[3]?.src,
+    era: 'WOTC Base',
+    stage: 'Stage 2',
+  },
+  {
+    name: 'Gengar',
+    collectorNumber: 'SVP 085',
+    hp: '130',
+    accent: '#6d4aff',
+    era: 'Scarlet & Violet Promo',
+    stage: 'Stage 2',
+  },
 ];
 
 export function createDemoCardStream(options: DemoCardStreamOptions = {}): DemoCardStream {
@@ -120,7 +213,7 @@ class DemoCardStreamEngine implements DemoCardStream {
     const t = (now - this.startedAt) / 1000;
     drawTable(ctx, this.canvas.width, this.canvas.height, t);
 
-    const cards = cardsForMode(this.mode);
+    const cards = cardsForMode(this.mode, t);
     const layout = layoutCards(this.mode, cards.length, this.canvas.width, this.canvas.height);
     const panX = Math.sin(t * 0.35) * 10;
     const panY = Math.cos(t * 0.28) * 8;
@@ -168,23 +261,35 @@ class DemoCardStreamEngine implements DemoCardStream {
       ctx.fillRect(x + inset, y + height * 0.18, width - inset * 2, height * 0.58);
     }
 
+    ctx.strokeStyle = '#d6b43a';
+    ctx.lineWidth = Math.max(2, width * 0.018);
+    roundRect(ctx, x + inset * 0.7, y + height * 0.17, width - inset * 1.4, height * 0.62, 6);
+    ctx.stroke();
+
     ctx.fillStyle = '#fffdf6';
     ctx.fillRect(x + 6, y + 6, width - 12, height * 0.13);
-    ctx.fillRect(x + 6, y + height * 0.86, width - 12, height * 0.12);
+    ctx.fillRect(x + 6, y + height * 0.82, width - 12, height * 0.16);
     ctx.fillStyle = '#111';
-    ctx.font = `700 ${Math.max(14, Math.round(width * 0.13))}px sans-serif`;
-    ctx.fillText(card.name, x + inset, y + height * 0.105);
-    ctx.font = `700 ${Math.max(12, Math.round(width * 0.1))}px sans-serif`;
-    ctx.fillText(`HP${card.hp}`, x + width - inset - width * 0.28, y + height * 0.105);
-    ctx.font = `700 ${Math.max(16, Math.round(width * 0.16))}px sans-serif`;
-    ctx.fillText(card.collectorNumber, x + inset, y + height * 0.95);
+    ctx.font = `700 ${Math.max(12, Math.round(width * 0.11))}px sans-serif`;
+    ctx.fillText(card.name, x + inset, y + height * 0.09);
+    ctx.font = `700 ${Math.max(11, Math.round(width * 0.09))}px sans-serif`;
+    ctx.fillText(`HP${card.hp}`, x + width - inset - width * 0.28, y + height * 0.09);
+    ctx.font = `600 ${Math.max(9, Math.round(width * 0.07))}px sans-serif`;
+    ctx.fillText(card.stage ?? 'Basic', x + inset, y + height * 0.145);
+    ctx.font = `700 ${Math.max(13, Math.round(width * 0.13))}px sans-serif`;
+    ctx.fillText(card.collectorNumber, x + inset, y + height * 0.91);
+    ctx.font = `600 ${Math.max(8, Math.round(width * 0.055))}px sans-serif`;
+    ctx.fillText('Weakness  Resistance  Retreat', x + inset, y + height * 0.965);
     ctx.restore();
   }
 }
 
-function cardsForMode(mode: DemoStreamMode): DemoCardSpec[] {
-  if (mode === 'single') return DEMO_CARDS.slice(0, 1);
-  if (mode === 'spread') return DEMO_CARDS.slice(0, 4);
+function cardsForMode(mode: DemoStreamMode, t = 0): DemoCardSpec[] {
+  if (mode === 'single') {
+    const index = Math.floor(t / 3.5) % DEMO_CARDS.length;
+    return [DEMO_CARDS[index]];
+  }
+  if (mode === 'spread') return [DEMO_CARDS[0], DEMO_CARDS[3], DEMO_CARDS[6], DEMO_CARDS[8]];
   return DEMO_CARDS.slice(0, 9);
 }
 

@@ -2,10 +2,8 @@ import {
   clampRegion,
   detectCardRegionFromRaster,
   findTextBand,
-  percentileContrastStretch,
+  enhanceRasterForOcr,
   reduceGlare,
-  toGrayscale,
-  unsharpMask,
   type CropRegion,
   type RasterImage,
 } from './imageOps';
@@ -84,8 +82,7 @@ export function normalizeForOcr(source: HTMLCanvasElement, scale = 2): HTMLCanva
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
 
-  const stretched = percentileContrastStretch(toGrayscale(readRaster(canvas)));
-  writeRaster(canvas, unsharpMask(stretched, 0.18, 1));
+  writeRaster(canvas, enhanceRasterForOcr(readRaster(canvas), { binarize: scale >= 3 }));
   return canvas;
 }
 
@@ -124,10 +121,10 @@ export function preprocessCardImage(image: HTMLImageElement | HTMLCanvasElement)
   );
   const numberFallback = clampRegion(
     {
-      x: cardCanvas.width * 0.03,
-      y: cardCanvas.height * 0.86,
-      width: cardCanvas.width * 0.62,
-      height: cardCanvas.height * 0.12,
+      x: cardCanvas.width * 0.02,
+      y: cardCanvas.height * 0.84,
+      width: cardCanvas.width * 0.96,
+      height: cardCanvas.height * 0.15,
     },
     cardCanvas.width,
     cardCanvas.height,
@@ -150,8 +147,8 @@ export function preprocessCardImage(image: HTMLImageElement | HTMLCanvasElement)
   );
 
   const titleCanvas = normalizeForOcr(cropCanvas(cardCanvas, pickBand(titleBand, titleFallback, cardCanvas)), 3);
-  const hpCanvas = normalizeForOcr(cropCanvas(cardCanvas, pickBand(hpBand, hpFallback, cardCanvas)), 3);
-  const numberCanvas = normalizeForOcr(cropCanvas(cardCanvas, pickBand(numberBand, numberFallback, cardCanvas)), 3);
+  const hpCanvas = normalizeForOcr(cropCanvas(cardCanvas, pickBand(hpBand, hpFallback, cardCanvas)), 4);
+  const numberCanvas = normalizeForOcr(cropCanvas(cardCanvas, pickBand(numberBand, numberFallback, cardCanvas)), 4);
 
   return {
     cardCanvas,
