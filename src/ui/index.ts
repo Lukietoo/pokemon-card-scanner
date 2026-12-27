@@ -6,3 +6,6 @@ export { CollectionBinder } from './CollectionBinder';
 export { PriceBreakdown } from './PriceBreakdown';
 export { loadCollection, saveCollection, exportCollectionCsv, exportCollectionJson } from './storage';
 export { mediaContentRect, boxToScreen, badgeAnchor } from './mediaLayout';
+export { classifyCameraError, listVideoInputs, startUiCamera } from './cameraDevices';
+export { formatEraYear } from './cardEra';
+export { isRenderableDetection } from './overlayModel';

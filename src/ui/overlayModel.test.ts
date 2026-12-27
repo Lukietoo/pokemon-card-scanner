@@ -1,7 +1,14 @@
 /// <reference types="node" />
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { detectionStatus, ocrLookupInput, quoteMatchesOcr, trackToDetection } from './overlayModel';
+import {
+  detectionStatus,
+  isRenderableDetection,
+  overlapsRejectedBox,
+  ocrLookupInput,
+  quoteMatchesOcr,
+  trackToDetection,
+} from './overlayModel';
 
 describe('ocrLookupInput', () => {
   it('requires a name or collector number before pricing', () => {
@@ -42,11 +49,24 @@ describe('trackToDetection', () => {
     assert.equal(detection.price, 954.65);
     assert.equal(detection.name, 'Charizard');
     assert.equal(detection.setName, 'Base');
+    assert.equal(detection.eraYear, 'WOTC 1999');
+    assert.equal(isRenderableDetection(detection), true);
   });
 
   it('keeps unidentified tracks in scanning state', () => {
     assert.equal(detectionStatus('detecting', undefined, false), 'scanning');
     assert.equal(detectionStatus('unknown', null, false), 'unmatched');
+    assert.equal(isRenderableDetection({ status: 'scanning', price: null }), true);
+    assert.equal(isRenderableDetection({ status: 'unmatched', price: null }), false);
+    assert.equal(isRenderableDetection({ status: 'matched', price: 0 }), false);
+    assert.equal(isRenderableDetection({ status: 'matched', price: null }), false);
+    assert.equal(
+      overlapsRejectedBox(
+        { x: 0.2, y: 0.2, width: 0.3, height: 0.4 },
+        [{ x: 0.22, y: 0.21, width: 0.3, height: 0.4 }],
+      ),
+      true,
+    );
     assert.equal(
       detectionStatus(
         'unknown',
