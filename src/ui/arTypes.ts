@@ -22,6 +22,7 @@ export interface ArDetection {
   status: DetectionStatus;
   name?: string;
   setName?: string;
+  eraYear?: string;
   collectorNumber?: string;
   price?: number | null;
   cardId?: string;

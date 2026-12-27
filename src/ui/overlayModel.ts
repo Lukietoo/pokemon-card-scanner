@@ -3,6 +3,7 @@ import { nameSimilarity, parseCollectorNumber } from '../pricing/fuzzyMatch';
 import type { OcrExtraction } from '../types';
 import type { TrackedCard } from '../vision';
 import type { ArDetection, DetectionStatus, NormBox } from './arTypes';
+import { formatEraYear } from './cardEra';
 
 export function ocrLookupInput(ocr?: OcrExtraction): { name?: string; collectorNumber?: string } | null {
   if (!ocr) return null;
@@ -45,14 +46,24 @@ export function quoteMatchesOcr(quote: OverlayQuote, collectorNumber?: string, n
   return false;
 }
 
+export function hasDisplayPrice(price?: number | null): boolean {
+  return typeof price === 'number' && Number.isFinite(price) && price > 0;
+}
+
+export function isRenderableDetection(detection: Pick<ArDetection, 'status' | 'price'>): boolean {
+  if (detection.status === 'scanning') return true;
+  return detection.status === 'matched' && hasDisplayPrice(detection.price);
+}
+
 export function detectionStatus(
   trackStatus: TrackedCard['status'] | 'photo-scanning' | 'photo-identified' | 'photo-unknown',
   quote: OverlayQuote | null | undefined,
   lookingUp: boolean,
 ): DetectionStatus {
-  if (quote && typeof quote.marketPrice === 'number') return 'matched';
+  if (quote && hasDisplayPrice(quote.marketPrice)) return 'matched';
   if (trackStatus === 'unknown' || trackStatus === 'photo-unknown') return 'unmatched';
   if (quote === null && !lookingUp) return 'unmatched';
+  if (quote && !hasDisplayPrice(quote.marketPrice) && !lookingUp) return 'unmatched';
   if (trackStatus === 'identified' || trackStatus === 'photo-identified') {
     return lookingUp || quote === undefined ? 'scanning' : 'unmatched';
   }
@@ -71,6 +82,7 @@ export function trackToDetection(
     status: detectionStatus(track.status, quote, lookingUp),
     name: quote?.displayName ?? ocr?.name,
     setName: quote?.setName,
+    eraYear: formatEraYear(quote?.cardId, quote?.setName),
     collectorNumber: quote?.number ?? ocr?.collectorNumber,
     price: quote?.marketPrice ?? null,
     cardId: quote?.cardId,
@@ -91,6 +103,7 @@ export function photoBoxToDetection(
     status: detectionStatus(identified ? 'photo-identified' : 'photo-scanning', quote, lookingUp),
     name: quote?.displayName ?? ocr?.name,
     setName: quote?.setName,
+    eraYear: formatEraYear(quote?.cardId, quote?.setName),
     collectorNumber: quote?.number ?? ocr?.collectorNumber,
     price: quote?.marketPrice ?? null,
     cardId: quote?.cardId,
