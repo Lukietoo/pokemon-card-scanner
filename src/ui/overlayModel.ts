@@ -55,6 +55,20 @@ export function isRenderableDetection(detection: Pick<ArDetection, 'status' | 'p
   return detection.status === 'matched' && hasDisplayPrice(detection.price);
 }
 
+export function boxIou(a: NormBox, b: NormBox): number {
+  const left = Math.max(a.x, b.x);
+  const top = Math.max(a.y, b.y);
+  const right = Math.min(a.x + a.width, b.x + b.width);
+  const bottom = Math.min(a.y + a.height, b.y + b.height);
+  const overlap = Math.max(0, right - left) * Math.max(0, bottom - top);
+  const union = a.width * a.height + b.width * b.height - overlap;
+  return union > 0 ? overlap / union : 0;
+}
+
+export function overlapsRejectedBox(box: NormBox, rejected: NormBox[], threshold = 0.38): boolean {
+  return rejected.some((candidate) => boxIou(box, candidate) >= threshold);
+}
+
 export function detectionStatus(
   trackStatus: TrackedCard['status'] | 'photo-scanning' | 'photo-identified' | 'photo-unknown',
   quote: OverlayQuote | null | undefined,

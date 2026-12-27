@@ -57,6 +57,17 @@ const SET_NAME_ERAS: Record<string, CardEra> = {
   '151': { era: 'Scarlet & Violet', year: '2023' },
 };
 
+const SET_NAME_HINTS: Array<{ pattern: RegExp; era: CardEra }> = [
+  { pattern: /\b(base|jungle|fossil|rocket|gym|neo|expedition|aquapolis|skyridge|legendary collection)\b/i, era: { era: 'WOTC', year: '1999' } },
+  { pattern: /\b(ruby|sapphire|ex\b|deoxys|emerald|holon)\b/i, era: { era: 'EX', year: '2003' } },
+  { pattern: /\b(diamond|pearl|platinum|heartgold|soulsilver|hs[—-]|triumphant|undaunted|unleashed)\b/i, era: { era: 'HeartGold & SoulSilver', year: '2010' } },
+  { pattern: /\b(black\s*&\s*white|legendary treasures)\b/i, era: { era: 'Black & White', year: '2011' } },
+  { pattern: /\b(xy|evolutions)\b/i, era: { era: 'XY', year: '2014' } },
+  { pattern: /\b(sun\s*&\s*moon|hidden fates)\b/i, era: { era: 'Sun & Moon', year: '2017' } },
+  { pattern: /\b(sword\s*&\s*shield|evolving skies|brilliant stars|celebrations)\b/i, era: { era: 'Sword & Shield', year: '2020' } },
+  { pattern: /\b(scarlet|violet|paldea|obsidian|paradox|temporal|twilight|surging|prismatic)\b/i, era: { era: 'Scarlet & Violet', year: '2023' } },
+];
+
 export function setIdFromCardId(cardId?: string): string | undefined {
   const value = cardId?.trim();
   if (!value) return undefined;
@@ -73,8 +84,10 @@ export function eraForSetId(setId?: string): CardEra | undefined {
     return { era: 'WOTC', year: '1999' };
   }
   if (id.startsWith('ex')) return { era: 'EX', year: '2003' };
-  if (id.startsWith('dp') || id.startsWith('pl') || id.startsWith('hgss')) {
-    return { era: 'Diamond & Pearl', year: '2007' };
+  if (id.startsWith('dp')) return { era: 'Diamond & Pearl', year: '2007' };
+  if (id.startsWith('pl')) return { era: 'Platinum', year: '2009' };
+  if (id.startsWith('hgss') || id.startsWith('col')) {
+    return { era: 'HeartGold & SoulSilver', year: '2010' };
   }
   if (id.startsWith('bw')) return { era: 'Black & White', year: '2011' };
   if (id.startsWith('xy')) return { era: 'XY', year: '2014' };
@@ -91,6 +104,17 @@ export function eraForCard(cardId?: string, setName?: string): CardEra | undefin
   if (fromId) return fromId;
   const named = setName?.trim().toLowerCase();
   if (named && SET_NAME_ERAS[named]) return SET_NAME_ERAS[named];
+  if (setName) {
+    const hinted = SET_NAME_HINTS.find((entry) => entry.pattern.test(setName));
+    if (hinted) {
+      if (/\b(diamond|pearl)\b/i.test(setName) && !/\b(heartgold|soulsilver|hs[—-]|triumphant)\b/i.test(setName)) {
+        return { era: 'Diamond & Pearl', year: '2007' };
+      }
+      if (/\bplatinum\b/i.test(setName)) return { era: 'Platinum', year: '2009' };
+      if (/\bexpedition\b/i.test(setName)) return { era: 'WOTC', year: '2002' };
+      return hinted.era;
+    }
+  }
   return undefined;
 }
 

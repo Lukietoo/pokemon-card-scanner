@@ -48,7 +48,7 @@ export function badgeAnchor(
   const compact = box.width < 170;
   const badgeWidth = compact
     ? Math.min(88, Math.max(46, Math.min(box.width + 8, 88)))
-    : Math.min(220, Math.max(108, Math.min(Math.max(box.width - 12, 108), box.width * 0.92)));
+    : Math.min(236, Math.max(118, Math.min(Math.max(box.width - 12, 118), box.width * 0.94)));
   const badgeHeight = compact ? 24 : 68;
   const topReserve = 10;
   const hudReserve = 92;

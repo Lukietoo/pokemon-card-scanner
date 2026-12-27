@@ -10,5 +10,6 @@ describe('card era labels', () => {
     assert.deepEqual(eraForCard('base1-4', 'Base'), { era: 'WOTC', year: '1999' });
     assert.equal(formatEraYear('sv3pt5-199', '151'), 'Scarlet & Violet 2023');
     assert.equal(formatEraYear(undefined, 'Base'), 'WOTC 1999');
+    assert.equal(formatEraYear('hgss4-12', 'HS—Triumphant'), 'HeartGold & SoulSilver 2010');
   });
 });

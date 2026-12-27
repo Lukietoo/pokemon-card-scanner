@@ -18,7 +18,7 @@ import {
   type VideoCardTracker,
 } from '../vision';
 import { ArOverlay } from './ArOverlay';
-import type { ArDetection, ArSource } from './arTypes';
+import type { ArDetection, ArSource, NormBox } from './arTypes';
 import {
   classifyCameraError,
   friendlyDeviceLabel,
@@ -36,6 +36,7 @@ import {
   isPlausibleOcrName,
   isRenderableDetection,
   ocrLookupInput,
+  overlapsRejectedBox,
   quoteKey,
   quoteMatchesOcr,
   trackToDetection,
@@ -68,6 +69,7 @@ export function ArScanner() {
   const scanGenRef = useRef(0);
   const sourceRef = useRef<ArSource>('idle');
   const selectedDeviceRef = useRef<string | undefined>(undefined);
+  const rejectedBoxesRef = useRef<Array<{ box: NormBox; until: number }>>([]);
 
   const [source, setSource] = useState<ArSource>('idle');
   const [demoMode, setDemoMode] = useState<DemoStreamMode>('binder');
@@ -102,9 +104,18 @@ export function ArScanner() {
     if (source === 'photo') {
       return photoCardsToDetections(photoCards, lookingUpRef.current);
     }
+    const rejected = liveRejectedBoxes(rejectedBoxesRef.current);
     return tracks.map((track) => {
       const quote = quotesRef.current.get(track.trackId);
-      return trackToDetection(track, quote, lookingUpRef.current.has(track.trackId));
+      const detection = trackToDetection(track, quote, lookingUpRef.current.has(track.trackId));
+      if (
+        track.status !== 'identified' &&
+        detection.status !== 'matched' &&
+        overlapsRejectedBox(detection.box, rejected)
+      ) {
+        return { ...detection, status: 'unmatched' as const };
+      }
+      return detection;
     });
   }, [photoCards, quoteVersion, source, tracks]);
 
@@ -188,6 +199,7 @@ export function ArScanner() {
     stopLiveCamera();
     revokeObjectUrl();
     resetQuotes();
+    rejectedBoxesRef.current = [];
     setPhotoUrl(null);
     setPhotoCards([]);
     setMediaSize({ width: 0, height: 0 });
@@ -257,11 +269,26 @@ export function ArScanner() {
         if (input) requestQuote(track.trackId, input.name, input.collectorNumber);
       }
 
-      const visible = next
-        .map((track) => {
-          const quote = quotesRef.current.get(track.trackId);
-          return trackToDetection(track, quote, lookingUpRef.current.has(track.trackId));
-        })
+      const mapped = next.map((track) => {
+        const quote = quotesRef.current.get(track.trackId);
+        return {
+          track,
+          detection: trackToDetection(track, quote, lookingUpRef.current.has(track.trackId)),
+        };
+      });
+      rememberRejectedDetections(
+        mapped.map((item) => item.detection),
+        rejectedBoxesRef.current,
+      );
+      const rejected = liveRejectedBoxes(rejectedBoxesRef.current);
+      const visible = mapped
+        .map(({ track, detection }) =>
+          track.status !== 'identified' &&
+          detection.status !== 'matched' &&
+          overlapsRejectedBox(detection.box, rejected)
+            ? { ...detection, status: 'unmatched' as const }
+            : detection,
+        )
         .filter(isRenderableDetection);
 
       if (!visible.length) {
@@ -763,6 +790,31 @@ async function resolveOverlayQuote(name?: string, collectorNumber?: string): Pro
   }
   if (collectorNumber) return lookupOverlayQuote({ collectorNumber });
   return null;
+}
+
+function liveRejectedBoxes(entries: Array<{ box: NormBox; until: number }>): NormBox[] {
+  const now = Date.now();
+  return entries.filter((entry) => entry.until > now).map((entry) => entry.box);
+}
+
+function rememberRejectedDetections(
+  detections: ArDetection[],
+  store: Array<{ box: NormBox; until: number }>,
+): void {
+  const now = Date.now();
+  for (let index = store.length - 1; index >= 0; index -= 1) {
+    if (store[index].until <= now) store.splice(index, 1);
+  }
+  for (const detection of detections) {
+    if (detection.status !== 'unmatched') continue;
+    const existing = store.find((entry) => overlapsRejectedBox(detection.box, [entry.box]));
+    if (existing) {
+      existing.box = detection.box;
+      existing.until = now + 4500;
+    } else {
+      store.push({ box: detection.box, until: now + 4500 });
+    }
+  }
 }
 
 function waitForVideo(video: HTMLVideoElement): Promise<void> {

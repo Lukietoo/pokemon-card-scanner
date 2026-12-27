@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import {
   detectionStatus,
   isRenderableDetection,
+  overlapsRejectedBox,
   ocrLookupInput,
   quoteMatchesOcr,
   trackToDetection,
@@ -59,6 +60,13 @@ describe('trackToDetection', () => {
     assert.equal(isRenderableDetection({ status: 'unmatched', price: null }), false);
     assert.equal(isRenderableDetection({ status: 'matched', price: 0 }), false);
     assert.equal(isRenderableDetection({ status: 'matched', price: null }), false);
+    assert.equal(
+      overlapsRejectedBox(
+        { x: 0.2, y: 0.2, width: 0.3, height: 0.4 },
+        [{ x: 0.22, y: 0.21, width: 0.3, height: 0.4 }],
+      ),
+      true,
+    );
     assert.equal(
       detectionStatus(
         'unknown',
