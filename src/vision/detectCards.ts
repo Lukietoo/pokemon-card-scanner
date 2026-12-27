@@ -1,3 +1,4 @@
+import { aspectLooksLikePokemonCard, scoreCardAppearance } from './cardGate';
 import { type CropRegion, type RasterImage } from './imageOps';
 
 export interface DetectedCard {
@@ -31,7 +32,11 @@ export function detectCardsFromRaster(source: RasterImage, options: DetectCardsO
     const splits = splitMergedComponent(mask, width, height, component);
     for (const piece of splits) {
       const detected = componentToCard(piece, width, height, frameArea, minAreaRatio, maxAreaRatio);
-      if (detected) candidates.push(detected);
+      if (!detected) continue;
+      const appearance = scoreCardAppearance(source, detected.bbox);
+      if (!appearance.isCardLike) continue;
+      detected.score = detected.score * 0.55 + appearance.cardConfidence * 0.45;
+      candidates.push(detected);
     }
   }
 
@@ -174,9 +179,8 @@ function componentToCard(
   if (bbox.width > frameWidth * 0.92 && bbox.height > frameHeight * 0.92) return undefined;
 
   const aspect = bbox.width / bbox.height;
-  const portrait = aspect > 0.52 && aspect < 0.92;
-  const landscape = aspect > 1.08 && aspect < 1.9;
-  if (!portrait && !landscape) return undefined;
+  if (!aspectLooksLikePokemonCard(bbox.width, bbox.height)) return undefined;
+  const portrait = aspect <= 1;
 
   const fill = component.area / Math.max(1, bbox.width * bbox.height);
   if (fill < 0.42) return undefined;

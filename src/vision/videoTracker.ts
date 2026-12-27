@@ -9,6 +9,8 @@ import {
   type TrackedCardStatus,
 } from './tracker';
 import type { RasterImage } from './imageOps';
+import { openCameraStream, type LiveCameraOptions } from './camera';
+import { annotateOcrCardGate, looksLikeNonCardText } from './cardGate';
 
 export type VideoSource = HTMLVideoElement | HTMLCanvasElement;
 
@@ -135,8 +137,12 @@ class VideoCardTrackerEngine implements VideoCardTracker {
     try {
       const crop = cropNormalizedCard(source, next.bbox, this.cropCanvasEl);
       const preprocessed = preprocessCardImage(crop);
-      const ocr = await recognizeCardLive(preprocessed);
-      this.tracker.applyOcr(next.trackId, ocr);
+      const ocr = annotateOcrCardGate(await recognizeCardLive(preprocessed));
+      if (!ocr.isPokemonCard && looksLikeNonCardText(ocr.rawText)) {
+        this.tracker.dropTrack(next.trackId);
+      } else {
+        this.tracker.applyOcr(next.trackId, ocr);
+      }
     } catch {
       this.tracker.applyOcr(next.trackId, undefined);
     } finally {
@@ -164,11 +170,26 @@ export async function attachVideoFile(video: HTMLVideoElement, file: File | Blob
   await video.play();
 }
 
-export async function attachMediaStream(video: HTMLVideoElement, stream: MediaStream): Promise<void> {
+export async function attachMediaStream(
+  video: HTMLVideoElement,
+  streamOrDevice?: MediaStream | string | LiveCameraOptions,
+): Promise<MediaStream> {
+  const stream = await resolveMediaStream(streamOrDevice);
   video.srcObject = stream;
   video.playsInline = true;
   video.muted = true;
   await video.play();
+  return stream;
+}
+
+async function resolveMediaStream(streamOrDevice?: MediaStream | string | LiveCameraOptions): Promise<MediaStream> {
+  if (isMediaStream(streamOrDevice)) return streamOrDevice;
+  if (typeof streamOrDevice === 'string') return openCameraStream({ deviceId: streamOrDevice });
+  return openCameraStream(streamOrDevice ?? {});
+}
+
+function isMediaStream(value: unknown): value is MediaStream {
+  return Boolean(value && typeof value === 'object' && 'getTracks' in value && typeof (value as MediaStream).getTracks === 'function');
 }
 
 function sourceReady(source: VideoSource): boolean {

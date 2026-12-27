@@ -63,11 +63,36 @@ function paintScene(
   cards: Array<{ x: number; y: number; width: number; height: number }>,
 ): RasterImage {
   const raster = createRaster(width, height, 28);
-  for (const card of cards) fillRect(raster, card.x, card.y, card.width, card.height, [232, 196, 64]);
-  for (const card of cards) {
-    fillRect(raster, card.x + 4, card.y + 4, card.width - 8, card.height - 8, [214, 72, 48]);
-  }
+  for (const card of cards) paintPokemonCard(raster, card);
   return raster;
+}
+
+function paintPokemonCard(
+  raster: RasterImage,
+  card: { x: number; y: number; width: number; height: number },
+): void {
+  fillRect(raster, card.x, card.y, card.width, card.height, [232, 196, 64]);
+  fillRect(raster, card.x + 4, card.y + 4, card.width - 8, card.height - 8, [247, 241, 222]);
+  fillRect(raster, card.x + 6, card.y + 6, card.width - 12, Math.round(card.height * 0.13), [255, 253, 246]);
+  fillRect(
+    raster,
+    card.x + 8,
+    card.y + Math.round(card.height * 0.18),
+    card.width - 16,
+    Math.round(card.height * 0.58),
+    [214, 72, 48],
+  );
+  fillRect(
+    raster,
+    card.x + 10,
+    card.y + Math.round(card.height * 0.28),
+    Math.round(card.width * 0.35),
+    Math.round(card.height * 0.22),
+    [48, 96, 180],
+  );
+  fillRect(raster, card.x + 6, card.y + Math.round(card.height * 0.84), card.width - 12, Math.round(card.height * 0.13), [
+    255, 253, 246,
+  ]);
 }
 
 function fillRect(
