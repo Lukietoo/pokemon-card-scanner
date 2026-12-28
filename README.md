@@ -2,7 +2,7 @@
 
 Full-screen AR price scanner for Pokémon cards. Point a camera at a card, binder page, or spread, upload a photo or video, or run the built-in animated demo. The app tracks every card in frame, reads it with on-device OCR, and pins a live market-price badge on top of each card.
 
-No paid API key is required.
+No paid API key is required. The OCR worker, WebAssembly engine and English model are served by the app itself, not a CDN. The first scan downloads the local assets on demand. Live price lookups still require a network connection.
 
 ## Demo flow
 
@@ -60,6 +60,11 @@ npm start
 ```
 
 Then open [http://localhost:3000](http://localhost:3000).
+
+To check the actual photo-upload flow with external network requests blocked, run
+`python scripts/test-browser-ocr.py` against that production server (Python
+Playwright and Chromium required). The test recognizes the bundled images from
+pixels; only the price reply is a fixture.
 
 Optional catalog refresh:
 
