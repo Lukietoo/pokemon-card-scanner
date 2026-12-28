@@ -48,6 +48,7 @@ describe('trackToDetection', () => {
     assert.equal(detection.status, 'matched');
     assert.equal(detection.price, 954.65);
     assert.equal(detection.name, 'Charizard');
+    assert.equal(detection.priceSource, 'fallback');
     assert.equal(detection.setName, 'Base');
     assert.equal(detection.eraYear, 'WOTC 1999');
     assert.equal(isRenderableDetection(detection), true);
@@ -114,5 +115,22 @@ describe('trackToDetection', () => {
       quoteMatchesOcr({ ...quote, displayName: 'Pikachu', number: '58/102' }, undefined, 'Pikachu'),
       true,
     );
+  });
+});
+
+describe('identified but unpriced', () => {
+  const quote = {
+    displayName: 'Charizard', setName: 'Base', number: '4/102',
+    marketPrice: null, lowPrice: null, highPrice: null,
+    variant: 'holofoil' as const, source: 'fallback' as const,
+    fetchedAt: '2026-12-28T00:00:00Z', cardId: 'base1-4',
+  };
+  it('preserves verified card identity without inventing a price', () => {
+    for (const price of [null, 0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      assert.equal(detectionStatus('photo-identified', { ...quote, marketPrice: price }, false), 'unpriced');
+      assert.equal(isRenderableDetection({status: 'unpriced', price}), true);
+    }
+    assert.equal(detectionStatus('photo-identified', null, false), 'unmatched');
+    assert.equal(detectionStatus('photo-identified', quote, true), 'scanning');
   });
 });

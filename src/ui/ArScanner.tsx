@@ -32,6 +32,7 @@ import {
 import { mediaContentRect } from './mediaLayout';
 import { validateVideoUpload } from './validateVideoUpload';
 import {
+  hasDisplayPrice,
   isAmbiguousCardName,
   isPlausibleOcrName,
   isRenderableDetection,
@@ -112,7 +113,7 @@ export function ArScanner() {
       const detection = trackToDetection(track, quote, lookingUpRef.current.has(track.trackId));
       if (
         track.status !== 'identified' &&
-        detection.status !== 'matched' &&
+        detection.status === 'scanning' &&
         overlapsRejectedBox(detection.box, rejected)
       ) {
         return { ...detection, status: 'unmatched' as const };
@@ -123,6 +124,7 @@ export function ArScanner() {
 
   const visibleDetections = useMemo(() => detections.filter(isRenderableDetection), [detections]);
 
+  const unpricedCount = visibleDetections.filter((item) => item.status === 'unpriced').length;
   const sessionTotal = useMemo(
     () =>
       totalVideoSession(
@@ -289,7 +291,7 @@ export function ArScanner() {
       const visible = mapped
         .map(({ track, detection }) =>
           track.status !== 'identified' &&
-          detection.status !== 'matched' &&
+          detection.status === 'scanning' &&
           overlapsRejectedBox(detection.box, rejected)
             ? { ...detection, status: 'unmatched' as const }
             : detection,
@@ -302,12 +304,12 @@ export function ArScanner() {
         else if (sourceRef.current === 'demo') setStatus('Locking onto demo cards…');
         return;
       }
-      const identified = visible.filter((item) => item.status === 'matched').length;
+      const identified = visible.filter((item) => item.status === 'matched' || item.status === 'unpriced').length;
       setStatus(
         visible.length > 1
           ? `Tracking ${visible.length} cards${identified ? ` · ${identified} identified` : ''}`
           : identified
-            ? 'Card locked'
+            ? visible[0].status === 'unpriced' ? 'Card identified · price unavailable' : 'Card locked'
             : 'Scanning…',
       );
     },
@@ -550,8 +552,12 @@ export function ArScanner() {
     }
 
     if (scanGenRef.current === generation) {
-      const priced = nextCards.filter((card) => quotesRef.current.get(card.id)).length;
-      setStatus(priced > 1 ? `${priced} cards priced` : priced === 1 ? 'Card locked' : 'No Pokémon cards found.');
+      const matched = nextCards.map((card) => quotesRef.current.get(card.id)).filter((quote) => quote != null);
+      const priced = matched.filter((quote) => hasDisplayPrice(quote.marketPrice)).length;
+      const unavailable = matched.length - priced;
+      setStatus(unavailable
+        ? matched.length === 1 ? 'Card identified · price unavailable' : `${matched.length} identified · ${unavailable} without prices`
+        : priced > 1 ? `${priced} cards priced` : priced === 1 ? 'Card locked' : 'No Pokémon cards found.');
     }
   }
 
@@ -686,10 +692,12 @@ export function ArScanner() {
         />
 
         <div className="ar-total" aria-live="polite" data-testid="on-screen-total">
-          <span>On-screen total</span>
-          <strong>{formatUsd(sessionTotal.totalValue)}</strong>
+          <span>{unpricedCount ? 'Known total' : 'On-screen total'}</span>
+          <strong>{unpricedCount && !sessionTotal.cardCount ? '—' : formatUsd(sessionTotal.totalValue)}</strong>
           <em>
-            {sessionTotal.cardCount} card{sessionTotal.cardCount === 1 ? '' : 's'}
+            {unpricedCount
+              ? `${sessionTotal.cardCount} priced · ${unpricedCount} unpriced`
+              : `${sessionTotal.cardCount} card${sessionTotal.cardCount === 1 ? '' : 's'}`}
           </em>
         </div>
 

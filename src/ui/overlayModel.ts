@@ -51,7 +51,7 @@ export function hasDisplayPrice(price?: number | null): boolean {
 }
 
 export function isRenderableDetection(detection: Pick<ArDetection, 'status' | 'price'>): boolean {
-  if (detection.status === 'scanning') return true;
+  if (detection.status === 'scanning' || detection.status === 'unpriced') return true;
   return detection.status === 'matched' && hasDisplayPrice(detection.price);
 }
 
@@ -75,9 +75,9 @@ export function detectionStatus(
   lookingUp: boolean,
 ): DetectionStatus {
   if (quote && hasDisplayPrice(quote.marketPrice)) return 'matched';
+  if (quote && !lookingUp) return 'unpriced';
   if (trackStatus === 'unknown' || trackStatus === 'photo-unknown') return 'unmatched';
   if (quote === null && !lookingUp) return 'unmatched';
-  if (quote && !hasDisplayPrice(quote.marketPrice) && !lookingUp) return 'unmatched';
   if (trackStatus === 'identified' || trackStatus === 'photo-identified') {
     return lookingUp || quote === undefined ? 'scanning' : 'unmatched';
   }
@@ -99,6 +99,7 @@ export function trackToDetection(
     eraYear: formatEraYear(quote?.cardId, quote?.setName),
     collectorNumber: quote?.number ?? ocr?.collectorNumber,
     price: quote?.marketPrice ?? null,
+    priceSource: quote?.source === 'fallback' ? 'fallback' : quote?.cached ? 'cached' : quote?.source,
     cardId: quote?.cardId,
   };
 }
@@ -120,6 +121,7 @@ export function photoBoxToDetection(
     eraYear: formatEraYear(quote?.cardId, quote?.setName),
     collectorNumber: quote?.number ?? ocr?.collectorNumber,
     price: quote?.marketPrice ?? null,
+    priceSource: quote?.source === 'fallback' ? 'fallback' : quote?.cached ? 'cached' : quote?.source,
     cardId: quote?.cardId,
   };
 }
