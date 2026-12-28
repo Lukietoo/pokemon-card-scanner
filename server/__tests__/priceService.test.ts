@@ -118,6 +118,102 @@ describe('price service resilience', () => {
     assert.equal(quote.tcgplayer?.variants.holofoil?.market, 1019.67);
   });
 
+  it('keeps using TCGdex for other cards while Pokémon TCG is rate-limited', async () => {
+    let primaryCalls = 0;
+    const secondaryCalls: string[] = [];
+    const service = new PriceService({
+      catalog,
+      fallbackPrices,
+      getLiveCard: async () => {
+        primaryCalls += 1;
+        throw new UpstreamError('HTTP 429', 'rate-limit', 429);
+      },
+      getSecondaryQuote: async (cardId) => {
+        secondaryCalls.push(cardId);
+        return { ...liveQuote(cardId, 42), provider: 'tcgdex' };
+      },
+    });
+
+    const first = await service.resolvePrice('base1-4');
+    const second = await service.resolvePrice('swsh12pt5gg-GG69');
+    assert.equal(first.provider, 'tcgdex');
+    assert.equal(second.provider, 'tcgdex');
+    assert.equal(second.source, 'live');
+    assert.equal(second.tcgplayer?.variants.holofoil?.market, 42);
+    assert.equal(primaryCalls, 1);
+    assert.deepEqual(secondaryCalls, ['base1-4', 'swsh12pt5gg-GG69']);
+    assert.deepEqual(service.stats().providersCoolingDown, { pokemontcg: true, tcgdex: false });
+  });
+
+  it('still gives a live AR overlay quote after primary search rate-limits', async () => {
+    let primaryCardCalls = 0;
+    const service = new PriceService({
+      catalog,
+      fallbackPrices,
+      searchLive: async () => { throw new UpstreamError('HTTP 429', 'rate-limit', 429); },
+      getLiveCard: async (cardId) => {
+        primaryCardCalls += 1;
+        return { match: liveMatch(cardId, 'Charizard'), quote: liveQuote(cardId, 100) };
+      },
+      getSecondaryQuote: async (cardId) => ({ ...liveQuote(cardId, 42), provider: 'tcgdex' }),
+    });
+
+    const overlay = await service.overlay('Charizard', '4/102');
+    assert.equal(overlay?.marketPrice, 42);
+    assert.equal(overlay?.source, 'live');
+    assert.equal(primaryCardCalls, 0);
+  });
+
+  it('a missing card does not suppress other Pokémon TCG requests', async () => {
+    const primaryCalls: string[] = [];
+    const service = new PriceService({
+      catalog,
+      fallbackPrices,
+      getLiveCard: async (cardId) => {
+        primaryCalls.push(cardId);
+        if (cardId === 'missing-card') throw new UpstreamError('HTTP 404', 'http', 404);
+        return { match: liveMatch(cardId, 'Charizard'), quote: liveQuote(cardId, 980) };
+      },
+      getSecondaryQuote: async () => {
+        throw new UpstreamError('HTTP 404', 'http', 404);
+      },
+    });
+
+    assert.equal((await service.resolvePrice('missing-card')).source, 'fallback');
+    const next = await service.resolvePrice('base1-4');
+    assert.equal(next.provider, 'pokemontcg');
+    assert.equal(next.source, 'live');
+    assert.deepEqual(primaryCalls, ['missing-card', 'base1-4']);
+  });
+
+  it('resumes Pokémon TCG after its own cooldown while TCGdex is still cooling down', async () => {
+    let now = 0;
+    let primaryCalls = 0;
+    let secondaryCalls = 0;
+    const service = new PriceService({
+      catalog,
+      fallbackPrices,
+      now: () => now,
+      getLiveCard: async (cardId) => {
+        primaryCalls += 1;
+        if (now === 0) throw new UpstreamError('HTTP 502', 'server', 502);
+        return { match: liveMatch(cardId, 'Charizard'), quote: liveQuote(cardId, 980) };
+      },
+      getSecondaryQuote: async () => {
+        secondaryCalls += 1;
+        throw new UpstreamError('HTTP 429', 'rate-limit', 429);
+      },
+    });
+
+    assert.equal((await service.resolvePrice('missing-card')).source, 'fallback');
+    now = 20_001;
+    const next = await service.resolvePrice('base1-4');
+    assert.equal(next.provider, 'pokemontcg');
+    assert.equal(next.source, 'live');
+    assert.equal(primaryCalls, 2);
+    assert.equal(secondaryCalls, 1);
+  });
+
   it('returns cached live quotes on the next lookup without another upstream call', async () => {
     let liveCalls = 0;
     const service = new PriceService({

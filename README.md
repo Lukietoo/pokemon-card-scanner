@@ -69,4 +69,4 @@ npm run build:catalog
 
 ## Notes
 
-The public Pokémon TCG API can be intermittent. The scanner still identifies cards from the bundled catalog and keeps the demo usable with clearly labeled live or cached prices. Sample card art lives in `public/samples/` and is used by the demo stream.
+The public Pokémon TCG API can be intermittent. Each provider has its own short cooldown after an outage or rate limit, so TCGdex can still return live prices if Pokémon TCG is unavailable. A missing printing does not pause either provider. The scanner still identifies cards from the bundled catalog and keeps the demo usable with clearly labeled live or cached prices. Sample card art lives in `public/samples/` and is used by the demo stream.

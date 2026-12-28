@@ -52,6 +52,8 @@ export interface PriceServiceOptions {
   searchTtlMs?: number;
 }
 
+type UpstreamProvider = 'pokemontcg' | 'tcgdex';
+
 export class PriceService {
   private readonly catalog: CatalogCard[];
   private readonly matchCatalog: CatalogCard[];
@@ -75,7 +77,10 @@ export class PriceService {
   private readonly overlayInflight = new InflightGroup<OverlayQuote | null>();
   private readonly lookupInflight = new InflightGroup<LookupResponse>();
 
-  private cooldownUntil = 0;
+  private readonly cooldownUntil: Record<UpstreamProvider, number> = {
+    pokemontcg: 0,
+    tcgdex: 0,
+  };
   private lastUpstreamError: string | null = null;
 
   constructor(options: PriceServiceOptions) {
@@ -102,7 +107,11 @@ export class PriceService {
       priceCacheSize: this.priceCache.size,
       overlayCacheSize: this.overlayCache.size,
       lookupCacheSize: this.lookupCache.size,
-      upstreamCoolingDown: this.now() < this.cooldownUntil,
+      upstreamCoolingDown: this.upstreamCoolingDown('pokemontcg') || this.upstreamCoolingDown('tcgdex'),
+      providersCoolingDown: {
+        pokemontcg: this.upstreamCoolingDown('pokemontcg'),
+        tcgdex: this.upstreamCoolingDown('tcgdex'),
+      },
       lastUpstreamError: this.lastUpstreamError,
     };
   }
@@ -192,14 +201,14 @@ export class PriceService {
       const raced = this.cardCache.peek(cardId);
       if (raced) return raced;
 
-      if (!this.upstreamCoolingDown()) {
+      if (!this.upstreamCoolingDown('pokemontcg')) {
         try {
           const live = await this.getLiveCard(cardId);
           this.cardCache.set(cardId, live.match);
           this.rememberPrice(cardId, live.quote, this.liveTtlMs);
           return live.match;
         } catch (error) {
-          this.noteUpstreamFailure(error);
+          this.noteUpstreamFailure('pokemontcg', error);
         }
       }
 
@@ -234,13 +243,13 @@ export class PriceService {
     if (cachedSearch) {
       matches = cachedSearch;
       liveApiAvailable = matches.length > 0;
-    } else if (lucene && !this.upstreamCoolingDown()) {
+    } else if (lucene && !this.upstreamCoolingDown('pokemontcg')) {
       try {
         matches = await this.searchInflight.run(searchKey, () => this.searchLive(lucene, 10));
         liveApiAvailable = matches.length > 0;
         if (matches.length) this.searchCache.set(searchKey, matches);
       } catch (error) {
-        this.noteUpstreamFailure(error);
+        this.noteUpstreamFailure('pokemontcg', error);
         liveApiAvailable = false;
       }
     }
@@ -279,16 +288,19 @@ export class PriceService {
   }
 
   private async resolvePriceUncached(cardId: string, stale?: CardPriceQuote): Promise<CardPriceQuote> {
-    if (!this.upstreamCoolingDown()) {
+    if (!this.upstreamCoolingDown('pokemontcg')) {
       try {
         const live = await this.getLiveCard(cardId);
         this.cardCache.set(cardId, live.match);
         this.rememberPrice(cardId, live.quote, this.liveTtlMs);
         return live.quote;
       } catch (error) {
-        this.noteUpstreamFailure(error);
+        this.noteUpstreamFailure('pokemontcg', error);
       }
+    }
 
+    // A primary outage must not prevent the independent secondary provider from serving prices.
+    if (!this.upstreamCoolingDown('tcgdex')) {
       try {
         const tcgdex = await this.getSecondaryQuote(cardId);
         if (Object.keys(tcgdex.tcgplayer?.variants ?? {}).length) {
@@ -296,7 +308,7 @@ export class PriceService {
           return tcgdex;
         }
       } catch (error) {
-        this.noteUpstreamFailure(error);
+        this.noteUpstreamFailure('tcgdex', error);
       }
     }
 
@@ -333,15 +345,17 @@ export class PriceService {
     this.priceCache.set(cardId, quote, ttlMs);
   }
 
-  private upstreamCoolingDown(): boolean {
-    return this.now() < this.cooldownUntil;
+  private upstreamCoolingDown(provider: UpstreamProvider): boolean {
+    return this.now() < this.cooldownUntil[provider];
   }
 
-  private noteUpstreamFailure(error: unknown): void {
+  private noteUpstreamFailure(provider: UpstreamProvider, error: unknown): void {
     const kind = error instanceof UpstreamError ? error.kind : 'network';
     this.lastUpstreamError = error instanceof Error ? error.message : 'Upstream request failed';
+    // A provider can legitimately lack one printing or reject one query; that is not an outage.
+    if (error instanceof UpstreamError && kind === 'http' && (error.status === 400 || error.status === 404)) return;
     const cooldownMs = kind === 'rate-limit' ? 45_000 : 20_000;
-    this.cooldownUntil = Math.max(this.cooldownUntil, this.now() + cooldownMs);
+    this.cooldownUntil[provider] = Math.max(this.cooldownUntil[provider], this.now() + cooldownMs);
   }
 }
 
