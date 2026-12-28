@@ -30,6 +30,7 @@ import {
   type VideoInputDevice,
 } from './cameraDevices';
 import { mediaContentRect } from './mediaLayout';
+import { validateVideoUpload } from './validateVideoUpload';
 import {
   isAmbiguousCardName,
   isPlausibleOcrName,
@@ -62,6 +63,7 @@ export function ArScanner() {
   const trackerUnsubRef = useRef<(() => void) | null>(null);
   const demoRef = useRef<DemoCardStream | null>(null);
   const objectUrlRef = useRef<string | null>(null);
+  const pendingUploadRef = useRef<AbortController | null>(null);
   const quotesRef = useRef(new Map<string, OverlayQuote | null>());
   const lookingUpRef = useRef(new Set<string>());
   const pricedKeysRef = useRef(new Map<string, string>());
@@ -79,6 +81,7 @@ export function ArScanner() {
   const [photoCards, setPhotoCards] = useState<PhotoScanCard[]>([]);
   const [quoteVersion, setQuoteVersion] = useState(0);
   const [status, setStatus] = useState('Choose Live Camera, Upload, or Demo.');
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [cameraIssue, setCameraIssue] = useState<CameraIssue | null>(null);
   const [cameraStarting, setCameraStarting] = useState(false);
   const [cameraReady, setCameraReady] = useState(false);
@@ -192,6 +195,9 @@ export function ArScanner() {
   }, []);
 
   const resetMedia = useCallback(() => {
+    pendingUploadRef.current?.abort();
+    pendingUploadRef.current = null;
+    setUploadError(null);
     scanGenRef.current += 1;
     stopTracker();
     stopDemo();
@@ -346,6 +352,7 @@ export function ArScanner() {
     };
     media?.addEventListener?.('devicechange', onDeviceChange);
     return () => {
+      pendingUploadRef.current?.abort();
       media?.removeEventListener?.('devicechange', onDeviceChange);
       stopTracker();
       stopDemo();
@@ -440,6 +447,9 @@ export function ArScanner() {
       void startDemo(mode);
       return;
     }
+    pendingUploadRef.current?.abort();
+    pendingUploadRef.current = null;
+    setUploadError(null);
     demo.setMode(mode);
     setDemoMode(mode);
     scanGenRef.current += 1;
@@ -450,21 +460,36 @@ export function ArScanner() {
   }
 
   async function handleUpload(file: File) {
-    resetMedia();
+    pendingUploadRef.current?.abort();
+    const request = new AbortController();
+    pendingUploadRef.current = request;
+    setUploadError(null);
     if (file.type.startsWith('video/') || /\.(mp4|webm|mov)$/i.test(file.name)) {
       const url = URL.createObjectURL(file);
+      try {
+        await validateVideoUpload(url, request.signal);
+      } catch {
+        URL.revokeObjectURL(url);
+        if (!request.signal.aborted) setUploadError("Couldn't open this video. Try a readable MP4 or WebM.");
+        return;
+      }
+      const video = fileVideoRef.current;
+      if (request.signal.aborted || !video) {
+        URL.revokeObjectURL(url);
+        return;
+      }
+      resetMedia();
+      const generation = scanGenRef.current;
       objectUrlRef.current = url;
       setSource('video');
-      setPhotoUrl(null);
       setStatus('Video loaded. Tracking runs while it plays.');
-      const video = fileVideoRef.current;
-      if (!video) return;
       video.srcObject = null;
       video.src = url;
       video.playsInline = true;
       video.muted = true;
       await video.play().catch(() => undefined);
       await waitForVideo(video);
+      if (generation !== scanGenRef.current) return;
       setVideoPaused(video.paused);
       setMediaSize({ width: video.videoWidth, height: video.videoHeight });
       startTracker(video);
@@ -472,20 +497,28 @@ export function ArScanner() {
     }
 
     if (!file.type.startsWith('image/')) {
-      setStatus('Upload a photo or a video file.');
+      setUploadError("Couldn't open this file. Choose a photo or video.");
       return;
     }
 
+    let prepared: { canvas: HTMLCanvasElement; preview: string; found: ReturnType<typeof detectPhotoCards> };
+    try {
+      const image = await loadImageFromFile(file);
+      if (request.signal.aborted) return;
+      const canvas = canvasFromImage(image);
+      prepared = { canvas, preview: canvas.toDataURL('image/jpeg', 0.9), found: detectPhotoCards(image) };
+    } catch {
+      if (!request.signal.aborted) setUploadError("Couldn't open this photo. Try a readable JPEG or PNG.");
+      return;
+    }
+    if (request.signal.aborted) return;
+    const { canvas, preview, found } = prepared;
+    resetMedia();
     const generation = scanGenRef.current;
     setSource('photo');
-    setStatus('Reading photo…');
-    const image = await loadImageFromFile(file);
-    if (scanGenRef.current !== generation) return;
-    const canvas = canvasFromImage(image);
-    setPhotoUrl(canvas.toDataURL('image/jpeg', 0.9));
+    setPhotoUrl(preview);
     setMediaSize({ width: canvas.width, height: canvas.height });
 
-    const found = detectPhotoCards(image);
     const nextCards: PhotoScanCard[] = found.map((card, index) => ({
       id: `photo-${index + 1}`,
       box: card.bbox,
@@ -551,7 +584,7 @@ export function ArScanner() {
   const cameraLive = source === 'camera' && cameraReady && !cameraIssue && !cameraStarting;
   const showReticle = cameraLive && visibleDetections.length === 0;
   const showCameraHud = source === 'camera';
-  const statusText = cameraIssue ? cameraIssue.title : cameraStarting ? 'Connecting camera…' : status;
+  const statusText = uploadError ?? (cameraIssue ? cameraIssue.title : cameraStarting ? 'Connecting camera…' : status);
 
   return (
     <div className="ar-shell">
@@ -753,7 +786,7 @@ export function ArScanner() {
           aria-live="polite"
           data-testid="live-status-pill"
         >
-          {showReticle ? LIVE_IDLE_STATUS : statusText}
+          {showReticle && !uploadError ? LIVE_IDLE_STATUS : statusText}
         </p>
 
         <input
