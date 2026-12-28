@@ -1,17 +1,23 @@
-import { createWorker, PSM, type Worker } from 'tesseract.js';
-import { parseOcrText } from './parseOcr';
+import { createWorker, OEM, PSM, type Worker } from 'tesseract.js';
+import { extractName, parseOcrText } from './parseOcr';
 import type { CardOcrExtraction } from './cardGate';
-import type { PreprocessedCard } from './preprocess';
+import { cropCanvas, type PreprocessedCard } from './preprocess';
 
 let workerPromise: Promise<Worker> | null = null;
 let workerChain: Promise<unknown> = Promise.resolve();
 
 async function getWorker(): Promise<Worker> {
   if (!workerPromise) {
-    workerPromise = (async () => {
-      const worker = await createWorker('eng');
-      return worker;
-    })();
+    const assets = new URL(import.meta.env.BASE_URL + 'ocr/', document.baseURI);
+    workerPromise = createWorker('eng', OEM.LSTM_ONLY, {
+      workerPath: new URL('worker.min.js', assets).href,
+      workerBlobURL: false,
+      corePath: assets.href,
+      langPath: assets.href,
+    }).catch((error) => {
+      workerPromise = null;
+      throw error;
+    });
   }
   return workerPromise;
 }
@@ -29,22 +35,33 @@ export async function warmupOcr(): Promise<void> {
   await getWorker();
 }
 
-export async function recognizeCard(preprocessed: PreprocessedCard): Promise<CardOcrExtraction> {
-  return enqueueWorker(() => recognizeCardUnlocked(preprocessed, false));
+export async function recognizeCard(preprocessed: PreprocessedCard, originalCrop?: HTMLCanvasElement): Promise<CardOcrExtraction> {
+  return enqueueWorker(() => recognizeCardUnlocked(preprocessed, false, originalCrop));
 }
 
 export async function recognizeCardLive(preprocessed: PreprocessedCard): Promise<CardOcrExtraction> {
   return enqueueWorker(() => recognizeCardUnlocked(preprocessed, true));
 }
 
-async function recognizeCardUnlocked(preprocessed: PreprocessedCard, live: boolean): Promise<CardOcrExtraction> {
+async function recognizeCardUnlocked(preprocessed: PreprocessedCard, live: boolean, originalCrop?: HTMLCanvasElement): Promise<CardOcrExtraction> {
   const worker = await getWorker();
 
   await worker.setParameters({
     tessedit_pageseg_mode: PSM.SINGLE_LINE,
     tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789éÉ.' -",
   });
-  const title = await worker.recognize(preprocessed.titleCanvas);
+  let title = await worker.recognize(preprocessed.titleCanvas);
+  // Binarization can erase letter shapes against the artwork. For uncertain
+  // stills only, read the original header before accepting a low-confidence name.
+  if (!live && originalCrop && title.data.confidence < 40) {
+    const header = cropCanvas(originalCrop, {
+      x: 0, y: originalCrop.height * 0.03,
+      width: originalCrop.width * 0.77, height: originalCrop.height * 0.12,
+    });
+    await worker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT, tessedit_char_whitelist: '' });
+    const second = await worker.recognize(header);
+    if (second.data.confidence >= 80 && extractName(second.data.text)) title = second;
+  }
 
   await worker.setParameters({
     tessedit_pageseg_mode: PSM.SINGLE_LINE,

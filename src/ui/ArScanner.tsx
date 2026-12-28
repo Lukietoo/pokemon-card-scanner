@@ -11,7 +11,6 @@ import {
   createDemoCardStream,
   createVideoCardTracker,
   loadImageFromFile,
-  warmupOcr,
   type DemoCardStream,
   type DemoStreamMode,
   type TrackedCard,
@@ -340,7 +339,6 @@ export function ArScanner() {
   }, []);
 
   useEffect(() => {
-    void warmupOcr();
     void refreshCameraDevices();
     const media = navigator.mediaDevices;
     const onDeviceChange = () => {
