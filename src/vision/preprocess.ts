@@ -12,6 +12,7 @@ export type { CropRegion };
 
 export interface PreprocessedCard {
   cardCanvas: HTMLCanvasElement;
+  originalCanvas: HTMLCanvasElement;
   titleCanvas: HTMLCanvasElement;
   hpCanvas: HTMLCanvasElement;
   numberCanvas: HTMLCanvasElement;
@@ -152,6 +153,7 @@ export function preprocessCardImage(image: HTMLImageElement | HTMLCanvasElement)
 
   return {
     cardCanvas,
+    originalCanvas: cropCanvas(source, region),
     titleCanvas,
     hpCanvas,
     numberCanvas,
@@ -223,5 +225,41 @@ function canvasFromRaster(raster: RasterImage): HTMLCanvasElement {
   canvas.width = raster.width;
   canvas.height = raster.height;
   writeRaster(canvas, raster);
+  return canvas;
+}
+
+// Small text on foil backgrounds can disappear during glare removal. Retry directly
+// on the original crop, isolating the printed line from the illustration and copyright.
+export function detailCrop(
+  original: HTMLCanvasElement,
+  area: 'classicTitle' | 'modernTitle' | 'classicNumber' | 'modernNumber',
+  isolateInk = true,
+): HTMLCanvasElement {
+  const [x, y, right, bottom] = {
+    classicTitle: [0.06, 0.05, 0.615, 0.11],
+    modernTitle: [0.18, 0.03, 0.64, 0.09],
+    classicNumber: [0.84, 0.95, 0.95, 0.982],
+    modernNumber: [0.158, 0.94, 0.275, 0.977],
+  }[area];
+  const canvas = document.createElement('canvas');
+  const w = (right - x) * original.width;
+  const h = (bottom - y) * original.height;
+  const scale = Math.min(3, 1800 / original.width);
+  canvas.width = Math.max(1, Math.round(w * scale));
+  canvas.height = Math.max(1, Math.round(h * scale));
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas is not available');
+  ctx.drawImage(original, x * original.width, y * original.height, w, h, 0, 0, canvas.width, canvas.height);
+  if (isolateInk && (area === 'classicNumber' || area === 'modernNumber')) {
+    const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const pixels = image.data;
+    for (let i = 0; i < pixels.length; i += 4) {
+      const ink = area === 'classicNumber'
+        ? Math.max(pixels[i], pixels[i + 1], pixels[i + 2]) < 110
+        : Math.min(pixels[i], pixels[i + 1], pixels[i + 2]) > 205;
+      pixels[i] = pixels[i + 1] = pixels[i + 2] = ink ? 0 : 255;
+    }
+    ctx.putImageData(image, 0, 0);
+  }
   return canvas;
 }

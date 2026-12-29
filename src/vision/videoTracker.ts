@@ -1,7 +1,7 @@
 import type { OcrExtraction } from '../types';
 import { detectCardsFromRaster, normalizeDetection, type DetectedCard } from './detectCards';
 import { recognizeCardLive, warmupOcr } from './ocr';
-import { cropCanvas, preprocessCardImage } from './preprocess';
+import { preprocessCardImage } from './preprocess';
 import {
   createCardTracker,
   type CardTracker,
@@ -234,18 +234,20 @@ function cropNormalizedCard(
   canvas: HTMLCanvasElement,
 ): HTMLCanvasElement {
   const size = sourceSize(source);
-  const padX = bbox.width * 0.012;
-  const padY = bbox.height * 0.012;
-  const x = Math.max(0, (bbox.x - padX) * size.width);
-  const y = Math.max(0, (bbox.y - padY) * size.height);
-  const width = Math.min(size.width - x, (bbox.width + padX * 2) * size.width);
-  const height = Math.min(size.height - y, (bbox.height + padY * 2) * size.height);
+  // The detector already locates the print. Including the tabletop shifts
+  // the title and collector number away from their OCR bands.
+  // Match the inset used for a full-frame photo (2% minus 1.2% of 96%).
+  const rim = 0.02 - 0.012 * 0.96;
+  const x = (bbox.x + rim * bbox.width) * size.width;
+  const y = (bbox.y + rim * bbox.height) * size.height;
+  const width = bbox.width * size.width * (1 - 2 * rim);
+  const height = bbox.height * size.height * (1 - 2 * rim);
   canvas.width = Math.max(1, Math.round(width));
   canvas.height = Math.max(1, Math.round(height));
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas is not available');
   ctx.drawImage(source, x, y, width, height, 0, 0, canvas.width, canvas.height);
-  return cropCanvas(canvas, { x: 0, y: 0, width: canvas.width, height: canvas.height });
+  return canvas;
 }
 
 export type { TrackedCard, TrackedCardStatus, OcrExtraction };

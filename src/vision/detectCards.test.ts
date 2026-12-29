@@ -9,6 +9,7 @@ describe('detectCardsFromRaster', () => {
     const raster = paintScene(360, 480, [{ x: 90, y: 70, width: 160, height: 224 }]);
     const cards = detectCardsFromRaster(raster);
     assert.equal(cards.length, 1);
+    assert.deepEqual(cards[0].bbox, { x: 90, y: 70, width: 160, height: 224 });
     assert.ok(cards[0].bbox.width / cards[0].bbox.height > 0.55);
     assert.ok(cards[0].bbox.width / cards[0].bbox.height < 0.9);
   });
