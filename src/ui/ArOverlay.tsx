@@ -64,7 +64,12 @@ export function ArOverlay({ detections, contentRect, viewportWidth, viewportHeig
         const badge = badgeAnchor(box, viewportWidth, viewportHeight);
         const compact = box.width < 170;
         const matched = detection.status === 'matched' && hasDisplayPrice(detection.price);
-        const priceLabel = matched ? formatUsd(detection.price) : 'Scanning…';
+        const unpriced = detection.status === 'unpriced';
+        const identified = matched || unpriced;
+        const priceLabel = matched ? formatUsd(detection.price) : unpriced ? 'Price unavailable' : 'Scanning…';
+        const priceSource = matched && detection.priceSource
+          ? { live: 'Live', cached: 'Cached', fallback: 'Fallback' }[detection.priceSource]
+          : null;
         const meta = [detection.setName, detection.eraYear].filter(Boolean).join(' · ');
         return (
           <div
@@ -73,7 +78,7 @@ export function ArOverlay({ detections, contentRect, viewportWidth, viewportHeig
             className={`ar-card${detection.leaving ? ' leaving' : ''}`}
           >
             <div
-              className={`ar-box ${matched ? 'matched' : 'scanning'}`}
+              className={`ar-box ${identified ? 'matched' : 'scanning'}`}
               style={{ left: box.left, top: box.top, width: box.width, height: box.height }}
             >
               <span className="ar-corner tl" />
@@ -87,12 +92,13 @@ export function ArOverlay({ detections, contentRect, viewportWidth, viewportHeig
               style={{ left: badge.left, top: badge.top, width: badge.width }}
             >
               <strong>{priceLabel}</strong>
-              {compact || !matched ? null : (
+              {compact || !identified ? null : (
                 <>
                   <span className="ar-badge-name">{detection.name ?? 'Pokémon card'}</span>
                   {meta ? <span className="ar-badge-meta">{meta}</span> : null}
                 </>
               )}
+              {priceSource ? <span className="ar-badge-meta">{priceSource}</span> : null}
             </div>
           </div>
         );

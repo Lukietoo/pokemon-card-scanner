@@ -1,3 +1,5 @@
+import type { PriceSource } from '../types';
+
 export type ArSource = 'idle' | 'camera' | 'photo' | 'video' | 'demo';
 
 export interface NormBox {
@@ -14,7 +16,7 @@ export interface ScreenRect {
   height: number;
 }
 
-export type DetectionStatus = 'scanning' | 'matched' | 'unmatched';
+export type DetectionStatus = 'scanning' | 'matched' | 'unpriced' | 'unmatched';
 
 export interface ArDetection {
   id: string;
@@ -25,6 +27,7 @@ export interface ArDetection {
   eraYear?: string;
   collectorNumber?: string;
   price?: number | null;
+  priceSource?: PriceSource;
   cardId?: string;
 }
 
