@@ -1,4 +1,4 @@
-import type { CameraFacing } from '../vision';
+import { liveCameraConstraints, type CameraFacing } from '../vision/camera';
 
 export type CameraIssueKind = 'denied' | 'busy' | 'missing' | 'unsupported' | 'unknown';
 
@@ -129,6 +129,7 @@ export function nextVideoInput(
 export async function startUiCamera(options: {
   deviceId?: string;
   facing?: CameraFacing;
+  signal?: AbortSignal;
 } = {}): Promise<UiCameraSession> {
   if (!navigator.mediaDevices?.getUserMedia) {
     throw new Error('Camera access is not available in this browser.');
@@ -140,11 +141,7 @@ export async function startUiCamera(options: {
   if (options.deviceId) {
     attempts.push({
       audio: false,
-      video: {
-        deviceId: { exact: options.deviceId },
-        width: { ideal: 1280 },
-        height: { ideal: 720 },
-      },
+      video: liveCameraConstraints(options),
     });
     attempts.push({
       audio: false,
@@ -156,20 +153,20 @@ export async function startUiCamera(options: {
     });
   }
 
-  attempts.push({
-    audio: false,
-    video: {
-      facingMode: { ideal: facing },
-      width: { ideal: 1280 },
-      height: { ideal: 720 },
-    },
-  });
+  attempts.push({ audio: false, video: liveCameraConstraints({ facing }) });
+  attempts.push({ audio: false, video: liveCameraConstraints({ facing, width: 1280, height: 720 }) });
   attempts.push({ audio: false, video: true });
 
   let lastError: unknown;
   for (const constraints of attempts) {
+    options.signal?.throwIfAborted();
     try {
       const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      // getUserMedia cannot dismiss an open browser prompt. Release a late grant.
+      if (options.signal?.aborted) {
+        stream.getTracks().forEach((track) => track.stop());
+        options.signal.throwIfAborted();
+      }
       const track = stream.getVideoTracks()[0];
       const settings = track?.getSettings() ?? {};
       return {
@@ -178,6 +175,7 @@ export async function startUiCamera(options: {
         deviceId: settings.deviceId ?? options.deviceId,
       };
     } catch (error) {
+      options.signal?.throwIfAborted();
       lastError = error;
       const kind = classifyCameraError(error).kind;
       if (kind === 'denied' || kind === 'unsupported') throw error;

@@ -59,6 +59,7 @@ export function ArScanner() {
   const fileVideoRef = useRef<HTMLVideoElement>(null);
   const demoCanvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraRequest = useRef<AbortController | null>(null);
   const cameraRef = useRef<UiCameraSession | null>(null);
   const trackerRef = useRef<VideoCardTracker | null>(null);
   const trackerUnsubRef = useRef<(() => void) | null>(null);
@@ -148,8 +149,8 @@ export function ArScanner() {
       const activeId = cameraRef.current?.deviceId ?? selectedDeviceRef.current;
       if (activeId && devices.some((device) => device.deviceId === activeId)) {
         setSelectedDeviceId(activeId);
-      } else if (!selectedDeviceRef.current && devices[0]) {
-        setSelectedDeviceId(devices[0].deviceId);
+      } else if (activeId) {
+        setSelectedDeviceId(undefined);
       }
     } catch {
       setCameraDevices([]);
@@ -183,6 +184,8 @@ export function ArScanner() {
   }, []);
 
   const stopLiveCamera = useCallback(() => {
+    cameraRequest.current?.abort();
+    cameraRequest.current = null;
     stopUiCamera(cameraRef.current);
     cameraRef.current = null;
     setCameraReady(false);
@@ -365,6 +368,8 @@ export function ArScanner() {
 
   async function startLiveCamera(deviceId = selectedDeviceRef.current) {
     resetMedia();
+    const request = new AbortController();
+    cameraRequest.current = request;
     setSource('camera');
     setCameraStarting(true);
     setStatus('Connecting camera…');
@@ -372,20 +377,27 @@ export function ArScanner() {
       const session = await startUiCamera({
         deviceId,
         facing: 'environment',
+        signal: request.signal,
       });
+      const video = videoRef.current;
+      if (request.signal.aborted || !video) {
+        stopUiCamera(session);
+        return;
+      }
       cameraRef.current = session;
       if (session.deviceId) setSelectedDeviceId(session.deviceId);
-      const video = videoRef.current;
-      if (!video) return;
       await attachMediaStream(video, session.stream);
+      if (request.signal.aborted) return;
       setMediaSize({ width: video.videoWidth || 1280, height: video.videoHeight || 720 });
       startTracker(video);
       await refreshCameraDevices();
+      if (request.signal.aborted) return;
       setCameraStarting(false);
       setCameraReady(true);
       setCameraIssue(null);
       setStatus(LIVE_IDLE_STATUS);
     } catch (error) {
+      if (request.signal.aborted) return;
       stopLiveCamera();
       setCameraStarting(false);
       setCameraReady(false);
@@ -419,6 +431,7 @@ export function ArScanner() {
       if (demo.stream) {
         await demo.attachTo(video);
         await waitForVideo(video);
+        if (demoRef.current !== demo) return;
         setDemoUsesCanvas(false);
         setMediaSize({ width: video.videoWidth || demo.canvas.width, height: video.videoHeight || demo.canvas.height });
         startTracker(video);
@@ -438,6 +451,7 @@ export function ArScanner() {
       }
       setStatus(`${labelForMode(mode)} demo running`);
     } catch (error) {
+      if (demoRef.current !== demo) return;
       setSource('idle');
       setStatus(error instanceof Error ? error.message : 'Unable to start the demo stream.');
     }
@@ -730,9 +744,17 @@ export function ArScanner() {
           <button
             type="button"
             className={source === 'camera' ? 'active' : ''}
-            onClick={() => void startLiveCamera()}
+            onClick={() => {
+              if (!cameraLive && !cameraStarting) {
+                void startLiveCamera();
+                return;
+              }
+              resetMedia();
+              setSource('idle');
+              setStatus('Camera stopped');
+            }}
           >
-            Live Camera
+            {cameraLive || cameraStarting ? 'Stop camera' : 'Live Camera'}
           </button>
           {showCameraHud ? (
             <div className="ar-camera-picker" data-testid="camera-device-selector">

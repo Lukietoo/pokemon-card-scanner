@@ -4,6 +4,10 @@ Full-screen AR price scanner for Pokémon cards. Point a camera at a card, binde
 
 No paid API key is required. The OCR worker, WebAssembly engine and English model are served by the app itself, not a CDN. The first scan downloads the local assets on demand. Live price lookups still require a network connection.
 
+## Live camera
+
+The scanner requests the rear camera at 1080p when available. Select a device or tap **Switch** to change lenses. Tap **Stop camera** to release the active stream and return to the start screen. If you stop or change sources while a permission prompt is open, the browser may keep showing the prompt. A late grant is released immediately.
+
 ## Demo flow
 
 1. Open the full-screen viewport and choose **Live Camera**, **Upload**, or **Demo**.
