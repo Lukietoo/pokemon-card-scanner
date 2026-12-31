@@ -41,7 +41,6 @@ export function detectCardsFromRaster(source: RasterImage, options: DetectCardsO
   }
 
   const kept = nonMaxSuppression(candidates, 0.28)
-    .map((card) => expandCard(card, width, height, 0.035))
     .filter((card) => card.bbox.width * card.bbox.height < frameArea * maxAreaRatio)
     .slice(0, maxCards);
   kept.sort((a, b) => a.bbox.y - b.bbox.y || a.bbox.x - b.bbox.x);
@@ -202,25 +201,6 @@ function componentToCard(
       { x: bbox.x, y: y2 },
     ],
     score,
-  };
-}
-
-function expandCard(card: DetectedCard, frameWidth: number, frameHeight: number, ratio: number): DetectedCard {
-  const padX = card.bbox.width * ratio;
-  const padY = card.bbox.height * ratio;
-  const x = Math.max(0, card.bbox.x - padX);
-  const y = Math.max(0, card.bbox.y - padY);
-  const width = Math.min(frameWidth - x, card.bbox.width + padX * 2);
-  const height = Math.min(frameHeight - y, card.bbox.height + padY * 2);
-  return {
-    score: card.score,
-    bbox: { x, y, width, height },
-    corners: [
-      { x, y },
-      { x: x + width, y },
-      { x: x + width, y: y + height },
-      { x, y: y + height },
-    ],
   };
 }
 
