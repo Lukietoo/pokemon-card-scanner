@@ -319,3 +319,22 @@ describe('upstream timeouts', () => {
     }
   });
 });
+
+describe('server cache bounds', () => {
+  it('keeps caches bounded when every request is a new query', async () => {
+    const service = new PriceService({
+      catalog,
+      fallbackPrices,
+      searchLive: async () => [],
+      maxCacheEntries: 50,
+    });
+    // A public /api/lookup or /api/overlay caller controls the cache key; unique junk must not grow memory forever.
+    for (let i = 0; i < 300; i += 1) {
+      await service.lookup({ name: `Missingno ${i}`, collectorNumber: `${i}/999` });
+      await service.overlay(`Missingno ${i}`, `${i}/999`);
+    }
+    const stats = service.stats();
+    assert.ok(stats.lookupCacheSize <= 50, `lookup cache grew to ${stats.lookupCacheSize}`);
+    assert.ok(stats.overlayCacheSize <= 50, `overlay cache grew to ${stats.overlayCacheSize}`);
+  });
+});
