@@ -50,6 +50,8 @@ export interface PriceServiceOptions {
   liveTtlMs?: number;
   fallbackTtlMs?: number;
   searchTtlMs?: number;
+  /** Cap on entries per in-memory cache (LRU); defaults to DEFAULT_MAX_CACHE_ENTRIES. */
+  maxCacheEntries?: number;
 }
 
 type UpstreamProvider = 'pokemontcg' | 'tcgdex';
@@ -93,11 +95,12 @@ export class PriceService {
     this.now = options.now ?? Date.now;
     this.liveTtlMs = options.liveTtlMs ?? 10 * 60 * 1000;
     this.fallbackTtlMs = options.fallbackTtlMs ?? 45 * 1000;
-    this.searchCache = new MemoryCache<CardMatch[]>(options.searchTtlMs ?? 10 * 60 * 1000);
-    this.priceCache = new MemoryCache<CardPriceQuote>(this.liveTtlMs);
-    this.cardCache = new MemoryCache<CardMatch>(30 * 60 * 1000);
-    this.overlayCache = new MemoryCache<OverlayQuote>(this.liveTtlMs);
-    this.lookupCache = new MemoryCache<LookupResponse>(60 * 1000);
+    const maxEntries = options.maxCacheEntries;
+    this.searchCache = new MemoryCache<CardMatch[]>(options.searchTtlMs ?? 10 * 60 * 1000, maxEntries);
+    this.priceCache = new MemoryCache<CardPriceQuote>(this.liveTtlMs, maxEntries);
+    this.cardCache = new MemoryCache<CardMatch>(30 * 60 * 1000, maxEntries);
+    this.overlayCache = new MemoryCache<OverlayQuote>(this.liveTtlMs, maxEntries);
+    this.lookupCache = new MemoryCache<LookupResponse>(60 * 1000, maxEntries);
   }
 
   stats() {
